@@ -46,6 +46,11 @@ app.use(session({
 
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
+// Express 5 deja req.body en undefined cuando la petición no trae cuerpo
+app.use((req, res, next) => {
+  req.body ??= {};
+  next();
+});
 
 app.use("/public/uploads", express.static(path.join(__dirname, "public/uploads")));
 
