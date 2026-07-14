@@ -1,60 +1,271 @@
-* {
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0;
-  }
+/* ═══════════════════════════════════════════════
+   Auralis — sistema de diseño (claro y aireado)
+   ═══════════════════════════════════════════════ */
+:root {
+  color-scheme: dark;
+  --bg: #0E0E14;
+  --surface: #17161F;
+  --surface-2: #1C1B25;
+  --line: #2C2B36;
+  --line-strong: #3E3D4C;
+  --ink: #F4F1EC;
+  --muted: #A6A3AE;
+  --faint: #8C8996;
+  --accent: #9C8CFF;
+  --accent-2: #B8ACFF;
+  --accent-hover: #B3A7FF;
+  --on-accent: #0E0E14;
+  --accent-soft: rgba(156, 140, 255, 0.16);
+  --accent-grad: #9C8CFF;
+  --coral: #FF7A59;
+  --coral-soft: rgba(255, 122, 89, 0.16);
+  --danger: #FF7A8A;
+  --danger-soft: rgba(255, 122, 138, 0.14);
+  --ok: #8DB596;
+  --ok-soft: rgba(141, 181, 150, 0.16);
+  --warn: #F2C894;
+  --warn-soft: rgba(242, 200, 148, 0.16);
+
+  --font: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-display: 'Space Grotesk', 'Inter', system-ui, sans-serif;
+
+  --r-sm: 12px;
+  --r-md: 16px;
+  --r-lg: 24px;
+  --r-pill: 999px;
+
+  --header-h: 68px;
+  --player-h: 88px;
+  --side-w: 260px;
+  --panel-w: 0px;
+  --page-max: 1600px;
+
+  --shadow-pop: 0 18px 44px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.04);
+  --glow: 0 6px 20px color-mix(in srgb, var(--accent) 28%, transparent);
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Barra lateral plegada y panel "Reproduciendo ahora" abierto (los activa UIStateService) */
+body.sb-collapsed { --side-w: 72px; }
+body.np-open { --panel-w: 340px; }
+
+*, *::before, *::after { box-sizing: border-box; }
+* { margin: 0; padding: 0; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  font-family: var(--font);
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--ink);
+  background: var(--bg);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+a { color: inherit; text-decoration: none; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; background: none; border: 0; }
+img { max-width: 100%; color: transparent; }
+ul, ol { list-style: none; }
+
+::selection { background: rgba(156, 140, 255, 0.4); color: #fff; }
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+* { scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent; }
+
+/* Contenedor de página compartido: deja sitio a la barra lateral, al panel derecho y al reproductor */
+.page-wrap {
+  max-width: calc(var(--page-max) + 64px);
+  margin-left: var(--side-w);
+  margin-right: var(--panel-w);
+  padding: calc(var(--header-h) + 28px) 32px calc(var(--player-h) + 40px);
+  transition: margin 0.2s var(--ease);
+}
+
+@media (max-width: 900px) {
+  .page-wrap { margin-left: 0; margin-right: 0; padding-left: 16px; padding-right: 16px; }
+}
+
+h1, h2, h3, .page-title, .section-title, .brand-name { font-family: var(--font-display); font-weight: 700; letter-spacing: -0.01em; }
+
+/* La barra lateral termina donde empieza el reproductor (si hay canción sonando) */
+body:has(app-music-player .player) app-sidebar .sidebar { bottom: var(--player-h); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ── SweetAlert2 — tema Auralis oscuro ── */
+.swal2-container { font-family: var(--font) !important; }
+.aur-popup {
+  border: 1px solid var(--line) !important;
+  border-radius: var(--r-lg) !important;
+  box-shadow: var(--shadow-pop) !important;
+  font-family: var(--font) !important;
+}
+.aur-title { color: var(--ink) !important; font-size: 20px !important; font-weight: 700 !important; }
+.aur-text { color: var(--muted) !important; font-size: 15px !important; }
+.aur-popup .swal2-input {
+  background: var(--bg) !important; color: var(--ink) !important;
+  border: 1px solid var(--line-strong) !important; border-radius: var(--r-sm) !important;
+  box-shadow: none !important; margin: 16px 0 0 !important;
+}
+.aur-popup .swal2-input:focus { border-color: var(--accent) !important; box-shadow: 0 0 0 4px var(--accent-soft) !important; }
+.aur-btn-confirm {
+  border-radius: var(--r-pill) !important;
+  font-weight: 700 !important;
+  background: var(--accent-grad) !important;
+  box-shadow: var(--glow) !important;
+}
+.aur-btn-confirm:hover { filter: brightness(1.08); }
+.aur-btn-cancel {
+  border-radius: var(--r-pill) !important;
+  font-weight: 600 !important;
+  color: var(--ink) !important;
+  background: var(--surface-2) !important;
+  box-shadow: none !important;
+}
+.aur-toast {
+  border: 1px solid var(--line) !important;
+  border-radius: var(--r-md) !important;
+  box-shadow: var(--shadow-pop) !important;
+  font-family: var(--font) !important;
+}
+.swal2-timer-progress-bar { background: var(--accent) !important; }
+.swal2-icon.swal2-success [class^='swal2-success-line'] { background-color: var(--ok) !important; }
+.swal2-icon.swal2-success .swal2-success-ring { border-color: rgba(52, 211, 153, 0.3) !important; }
+.swal2-loader { border-color: var(--accent) transparent var(--accent) transparent !important; }
+/* ── Marca ── */
+.brand { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); }
+.brand-mark {
+  display: grid; place-items: center;
+  width: 32px; height: 32px;
+  border-radius: 10px;
+  background: var(--accent-grad);
+  color: #fff;
+  box-shadow: var(--glow);
+}
+.brand-name { font-size: 17px; font-weight: 800; letter-spacing: -0.02em; white-space: nowrap; }
+
+/* ── Autenticación (login / registro / verificación) ── */
+.auth-page {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: minmax(320px, 5fr) 6fr;
+  background: var(--bg);
+}
+.auth-aside {
+  display: flex; flex-direction: column; justify-content: space-between;
+  padding: 40px 48px;
+  background:
+    radial-gradient(60% 50% at 20% 85%, rgba(139, 92, 246, 0.45), transparent 70%),
+    radial-gradient(50% 40% at 90% 10%, rgba(59, 130, 246, 0.3), transparent 70%),
+    var(--surface);
+  border-right: 1px solid var(--line);
+}
+.auth-statement { max-width: 460px; padding-bottom: 8vh; }
+.auth-statement h2 {
+  font-size: clamp(32px, 3.6vw, 48px);
+  line-height: 1.1; letter-spacing: -0.03em; font-weight: 800;
+  color: var(--ink);
+}
+.auth-statement p { margin-top: 20px; font-size: 17px; line-height: 1.55; color: var(--muted); }
+
+.auth-panel { display: grid; place-items: center; padding: 40px 24px; }
+.auth-box { width: 100%; max-width: 400px; }
+.auth-title { font-size: 30px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.15; }
+.auth-sub { margin-top: 8px; color: var(--muted); }
+
+.auth-form { display: flex; flex-direction: column; gap: 20px; margin-top: 32px; }
+.field { display: flex; flex-direction: column; gap: 6px; }
+.field label { font-size: 14px; font-weight: 500; }
+.field input {
+  width: 100%; height: 46px; padding: 0 14px;
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-sm);
+  color: var(--ink);
+  outline: 0;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.field input::placeholder { color: var(--faint); }
+.field input:focus { border-color: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft); }
+.field input.ng-invalid.ng-touched { border-color: var(--danger); }
+.field-pw { position: relative; }
+.field-pw input { padding-right: 84px; }
+.eye-btn {
+  position: absolute; top: 50%; right: 6px; transform: translateY(-50%);
+  height: 34px; padding: 0 10px;
+  border-radius: 6px; font-size: 13px; font-weight: 500; color: var(--muted);
+}
+.eye-btn:hover { background: var(--surface-2); color: var(--ink); }
+
+.auth-error {
+  padding: 10px 12px;
+  background: var(--danger-soft); color: var(--danger);
+  border-radius: var(--r-sm); font-size: 14px;
+}
+.auth-submit {
+  height: 48px; margin-top: 4px;
+  border-radius: var(--r-sm);
+  background: var(--accent-grad); color: #fff;
+  font-weight: 700; font-size: 15px;
+  transition: background 0.15s, transform 0.1s;
+}
+.auth-submit:hover:not(:disabled) { filter: brightness(1.1); box-shadow: var(--glow); }
+.auth-submit:active:not(:disabled) { transform: scale(0.99); }
+.auth-submit:disabled { opacity: 0.6; cursor: progress; }
+.auth-switch { margin-top: 28px; font-size: 14px; color: var(--muted); }
+.auth-switch a { color: var(--accent-2); font-weight: 600; }
+.auth-switch a:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+@media (max-width: 860px) {
+  .auth-page { grid-template-columns: 1fr; }
+  .auth-aside { padding: 24px; }
+  .auth-statement { display: none; }
+}
+
+/* ── Cabecera de página genérica ── */
+.page-head { margin-bottom: 32px; }
+.page-title { font-size: clamp(30px, 4vw, 44px); font-weight: 800; letter-spacing: -0.03em; line-height: 1.1; }
+.page-sub { margin-top: 8px; font-size: 17px; color: var(--muted); }
 
-  body {
-    font-family: Arial, sans-serif;
-    background-color: #000000;
-    scrollbar-width: none;
-    margin: 0;
-    padding: 0
-  }
+/* ── Ecualizador de 3 barras: marca la canción que suena ── */
+.eq3 { display: inline-flex; align-items: flex-end; gap: 2px; width: 14px; height: 14px; }
+.eq3 i { flex: 1; border-radius: 1px; background: var(--accent); height: 40%; animation: eq3 0.9s ease-in-out infinite; }
+.eq3 i:nth-child(2) { animation-delay: -0.3s; }
+.eq3 i:nth-child(3) { animation-delay: -0.6s; }
+.eq3.paused i { animation-play-state: paused; }
+@keyframes eq3 { 0%, 100% { height: 25%; } 50% { height: 100%; } }
 
-/* ── SweetAlert2 — Auralis theme ── */
-.aur-popup {
-  border: 1px solid rgba(178,161,121,0.2) !important;
-  border-radius: 18px !important;
-  box-shadow: 0 24px 80px rgba(0,0,0,0.8), 0 0 0 1px rgba(178,161,121,0.08) !important;
+/* ── Esqueletos de carga ── */
+.skeleton { position: relative; overflow: hidden; background: var(--surface-2); border-radius: var(--r-md); }
+.skeleton::after {
+  content: ''; position: absolute; inset: 0;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.05), transparent);
+  transform: translateX(-100%); animation: sk 1.4s infinite;
 }
-.aur-title {
-  color: #ffffff !important;
-  font-size: 20px !important;
-  font-weight: 700 !important;
-}
-.aur-text {
-  color: rgba(200,200,220,0.85) !important;
-}
-.aur-btn-confirm {
-  border-radius: 10px !important;
-  font-weight: 700 !important;
-  letter-spacing: 0.02em !important;
-  box-shadow: 0 4px 16px rgba(178,161,121,0.3) !important;
-}
-.aur-btn-confirm:hover {
-  box-shadow: 0 6px 24px rgba(178,161,121,0.5) !important;
-}
-.aur-btn-cancel {
-  border-radius: 10px !important;
-  font-weight: 600 !important;
-  border: 1px solid rgba(255,255,255,0.1) !important;
-  color: #aaaacc !important;
-}
-.aur-toast {
-  border: 1px solid rgba(178,161,121,0.18) !important;
-  border-radius: 12px !important;
-  box-shadow: 0 8px 32px rgba(0,0,0,0.6) !important;
-}
-.swal2-timer-progress-bar {
-  background: #B2A179 !important;
-}
-.swal2-icon.swal2-success .swal2-success-ring {
-  border-color: rgba(178,161,121,0.3) !important;
-}
-.swal2-icon.swal2-success [class^='swal2-success-line'] {
-  background-color: #B2A179 !important;
-}
-.swal2-loader {
-  border-color: #B2A179 transparent #B2A179 transparent !important;
+@keyframes sk { to { transform: translateX(100%); } }
+
+/* En móvil el reproductor ocupa dos filas */
+@media (max-width: 760px) { :root { --player-h: 132px; } }
+
+/* ── Color ambiente: brillo suave con el color dominante de la portada que suena ── */
+@property --ambient { syntax: '<color>'; inherits: true; initial-value: #9C8CFF; }
+:root { transition: --ambient 800ms ease; }
+.ambient {
+  position: fixed; inset: 0 0 auto 0; height: 60vh; z-index: -1; pointer-events: none; opacity: 0.15;
+  background: radial-gradient(110% 90% at 50% -25%, var(--ambient), transparent 70%);
 }
