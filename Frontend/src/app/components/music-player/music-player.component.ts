@@ -1,19 +1,27 @@
-import { Component, OnInit, OnDestroy, Input, Output, EventEmitter } from '@angular/core';
+import { Component, OnInit, OnDestroy, Input, Output, EventEmitter, HostListener } from '@angular/core';
 import { Howl, Howler } from 'howler';
-import { Subscription } from 'rxjs';
+import { Observable, Subscription, of } from 'rxjs';
 import { SongService } from '../../services/song.service';
 import { Cancion } from '../../models/cancion.model';
-import { CommonModule } from '@angular/common';
-import { take } from 'rxjs/operators';
+
+import { map, switchMap, take } from 'rxjs/operators';
 import { Router } from '@angular/router';
 import { UserService } from '../../services/user.service';
+import { AudiusService } from '../../services/audius.service';
+import { UIStateService } from '../../services/ui-state.service';
+import { FavoritesService } from '../../services/favorites.service';
+import { PlaybackService } from '../../services/playback.service';
+import { ListeningLogService } from '../../services/listening-log.service';
+import { GeometricCoverComponent } from '../geometric-cover/geometric-cover.component';
+import { WaveformProgressComponent } from '../waveform-progress/waveform-progress.component';
+import { coverUrl, songSeed, songTitle } from '../../utils/song-utils';
 
 @Component({
   selector: 'app-music-player',
   standalone: true,
   templateUrl: './music-player.component.html',
   styleUrls: ['./music-player.component.css'],
-  imports: [CommonModule]
+  imports: [GeometricCoverComponent, WaveformProgressComponent]
 })
 export class MusicPlayerComponent implements OnInit, OnDestroy {
   @Input() currentSong: Cancion | null = null;
@@ -25,19 +33,25 @@ export class MusicPlayerComponent implements OnInit, OnDestroy {
   private interval: any;
   private history: Cancion[] = [];
   private currentSongIndex: number = -1;
+  /** Instante en que empezó el tramo de escucha actual (para "Tu semana en sonido"). */
+  private listenStart: number | null = null;
 
   volume: number = 0.7;
   private lastVolume: number = 0.7;
   currentTime: number = 0;
   duration: number = 0;
-  liked = false;
   shuffleOn = false;
   repeatOn = false;
 
   constructor(
     private songService: SongService,
     private router: Router,
-    private userService: UserService
+    private userService: UserService,
+    private audius: AudiusService,
+    public ui: UIStateService,
+    private favs: FavoritesService,
+    private playback: PlaybackService,
+    private listenLog: ListeningLogService
   ) {}
 
   ngOnInit() {
@@ -64,16 +78,21 @@ export class MusicPlayerComponent implements OnInit, OnDestroy {
   private playCurrentSong() {
     if (!this.currentSong?.fileUrl) return;
 
+    const isAudius = this.currentSong.fuente === 'audius';
     this.sound = new Howl({
       src: [this.currentSong.fileUrl],
+      // El endpoint de stream de Audius no termina en .mp3: Howler necesita saber el formato.
+      ...(isAudius ? { format: ['mp3'] } : {}),
       html5: true,
       volume: this.volume,
       onplay: () => {
+        if (this.listenStart === null) this.listenStart = Date.now();
         this.isPlaying = true;
         this.isPlayingChange.emit(true);
         this.trackProgress();
         const user = JSON.parse(localStorage.getItem('user') || 'null');
-        if (user?._id && this.currentSong) {
+        // Las pistas de Audius no existen en la base de datos de Auralis: no se registran allí.
+        if (user?._id && this.currentSong && !isAudius) {
           this.userService.registerPlay(user._id, {
             cancionId: (this.currentSong as any)._id || '',
             titulo: this.currentSong.titulo || '',
@@ -105,9 +124,11 @@ export class MusicPlayerComponent implements OnInit, OnDestroy {
     if (!this.sound) return;
     if (this.sound.playing()) {
       this.sound.pause();
+      this.flushListen();
       this.isPlaying = false;
     } else {
       this.sound.play();
+      this.listenStart = Date.now();
       this.isPlaying = true;
       this.trackProgress();
     }
@@ -115,9 +136,51 @@ export class MusicPlayerComponent implements OnInit, OnDestroy {
     this.songService.setIsPlaying(this.isPlaying);
   }
 
-  toggleLike() { this.liked = !this.liked; }
+  get liked(): boolean { return this.favs.has(this.currentSong?._id); }
+
+  toggleLike() { if (this.currentSong) this.favs.toggle(this.currentSong); }
+  openLyrics() { this.ui.setKaraoke(true); }
+
+  togglePanel() { this.ui.toggleNowPlaying(); }
+
+  get title(): string { return songTitle(this.currentSong); }
+  get cover(): string { return coverUrl(this.currentSong); }
+  get seed(): string { return songSeed(this.currentSong); }
+
+  seekFraction(f: number) {
+    if (!this.sound || !this.duration) return;
+    const t = f * this.duration;
+    this.sound.seek(t);
+    this.currentTime = t;
+  }
+
+  /** Atajos: Espacio = play/pausa, Ctrl+→ / Ctrl+← = siguiente / anterior. */
+  @HostListener('document:keydown', ['$event'])
+  onShortcut(e: KeyboardEvent) {
+    if (!this.currentSong) return;
+    const t = e.target as HTMLElement | null;
+    const typing = !!t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName));
+    if (typing) return;
+    if (e.code === 'Space' && !e.ctrlKey && !e.metaKey && !e.altKey) {
+      // Un botón o enlace enfocado ya reacciona al Espacio por sí mismo.
+      if (t && /^(BUTTON|A)$/.test(t.tagName)) return;
+      e.preventDefault();
+      this.togglePlay();
+    } else if (e.ctrlKey && e.key === 'ArrowRight') {
+      e.preventDefault();
+      this.nextSong();
+    } else if (e.ctrlKey && e.key === 'ArrowLeft') {
+      e.preventDefault();
+      this.prevSong();
+    }
+  }
   toggleShuffle() { this.shuffleOn = !this.shuffleOn; }
   toggleRepeat() { this.repeatOn = !this.repeatOn; }
+
+  setVolume(e: Event) {
+    this.volume = Number((e.target as HTMLInputElement).value);
+    Howler.volume(this.volume);
+  }
 
   toggleMute() {
     if (this.volume > 0) {
@@ -153,13 +216,14 @@ export class MusicPlayerComponent implements OnInit, OnDestroy {
       if (this.sound?.playing()) {
         this.currentTime = this.sound.seek() as number;
         this.duration = this.sound.duration() as number;
+        this.playback.set(this.currentTime);
       }
-    }, 500);
+    }, 250);
   }
 
   nextSong() {
     this.destroySound();
-    this.songService.getCanciones().pipe(take(1)).subscribe(canciones => {
+    this.nextCandidates().pipe(take(1)).subscribe(canciones => {
       if (!canciones.length) return;
       let next: Cancion;
       do {
@@ -177,6 +241,15 @@ export class MusicPlayerComponent implements OnInit, OnDestroy {
     });
   }
 
+  /** Si suena una pista de Audius, la siguiente sale de las tendencias de Audius; si no, del catálogo de Auralis. */
+  private nextCandidates(): Observable<Cancion[]> {
+    if (this.currentSong?.fuente !== 'audius') return this.songService.getCanciones();
+    return this.audius.getTrending(20).pipe(
+      map(tracks => tracks.map(t => this.audius.toCancion(t))),
+      switchMap(list => (list.length ? of(list) : this.songService.getCanciones()))
+    );
+  }
+
   prevSong() {
     if (this.history.length > 0 && this.currentSongIndex >= 0) {
       this.destroySound();
@@ -192,7 +265,13 @@ export class MusicPlayerComponent implements OnInit, OnDestroy {
     if (cantanteId) this.router.navigate(['/artist', cantanteId]);
   }
 
+  private flushListen() {
+    if (this.listenStart !== null) this.listenLog.log(this.currentSong, (Date.now() - this.listenStart) / 1000);
+    this.listenStart = null;
+  }
+
   private destroySound() {
+    this.flushListen();
     if (this.sound) {
       if (this.sound.playing()) this.sound.stop();
       this.sound.unload();
