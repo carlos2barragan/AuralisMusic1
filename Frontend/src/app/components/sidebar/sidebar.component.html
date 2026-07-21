@@ -1,73 +1,158 @@
-<!-- Left-edge hot zone: opens sidebar when mouse reaches the left side of the screen -->
-<div class="edge-trigger" *ngIf="!isOpen" (mouseenter)="open()"></div>
-
-<!-- Backdrop -->
 <div class="sb-backdrop" [class.visible]="isOpen" (click)="close()"></div>
 
-<!-- Drawer -->
-<aside class="sidebar" [class.open]="isOpen">
+<aside class="sidebar" [class.open]="isOpen" [class.collapsed]="collapsed" aria-label="Navegación principal">
 
-  <div class="sb-orb"></div>
-  <div class="sb-orb sb-orb-2"></div>
-
-  <!-- Header -->
   <div class="sb-header">
-    <a routerLink="/home" class="sb-logo-link" (click)="close()">
-      <img
-        src="https://res.cloudinary.com/dbt58u6ag/image/upload/v1740601259/uploads/zwutfwchdyr0qxo0b9vv.png"
-        alt="Auralis"
-        class="sb-logo"
-      />
+    <a routerLink="/home" class="brand" (click)="close()" aria-label="Auralis, ir al inicio">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15v-3a8 8 0 0116 0v3"/><rect x="2.5" y="14" width="4.5" height="7" rx="2"/><rect x="17" y="14" width="4.5" height="7" rx="2"/></svg>
+      </span>
+      <span class="brand-name sb-label">Auralis</span>
     </a>
-    <button class="sb-close" (click)="close()" aria-label="Cerrar">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="16" height="16">
-        <path d="M18 6L6 18M6 6l12 12"/>
+    <button type="button" class="sb-fold" (click)="toggleCollapsed()" [attr.aria-expanded]="!collapsed"
+            [title]="collapsed ? 'Expandir barra lateral' : 'Plegar barra lateral'" [attr.aria-label]="collapsed ? 'Expandir barra lateral' : 'Plegar barra lateral'">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18" aria-hidden="true">
+        @if (collapsed) { <path d="M13 17l5-5-5-5M6 17l5-5-5-5"/> } @else { <path d="M11 17l-5-5 5-5M18 17l-5-5 5-5"/> }
       </svg>
+    </button>
+    <button class="sb-close" (click)="close()" aria-label="Cerrar menú">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="16" height="16"><path d="M18 6L6 18M6 6l12 12"/></svg>
     </button>
   </div>
 
-  <!-- Intro label -->
-  <div class="sb-intro">
-    <span class="sb-intro-title">Explorar géneros</span>
-    <span class="sb-intro-sub">Escucha música por estilo</span>
+  <div class="sb-scroll">
+    <nav class="sb-nav" aria-label="Principal">
+      <a routerLink="/home" routerLinkActive="active" class="sb-link" (click)="close()" title="Inicio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="20" height="20" aria-hidden="true"><path d="M3 11l9-8 9 8v9a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1v-9z"/></svg><span class="sb-label">Inicio</span></a>
+      <button type="button" class="sb-link" (click)="focusSearch()" title="Buscar (Ctrl+K)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="20" height="20" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg><span class="sb-label">Buscar</span></button>
+      <a routerLink="/playlist" routerLinkActive="active" class="sb-link" (click)="close()" title="Tu biblioteca"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="20" height="20" aria-hidden="true"><path d="M4 4v16M9 4v16M14 6l5 14M19 4l-3 .8"/></svg><span class="sb-label">Tu biblioteca</span></a>
+    </nav>
+
+    <div class="sb-section-head">
+      <span class="sb-section-label sb-label">Tus playlists</span>
+      <button type="button" class="sb-add" (click)="createPlaylist()" aria-label="Crear playlist" title="Crear playlist">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" width="16" height="16" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+      </button>
+    </div>
+    <ul class="sb-playlists">
+      @for (p of playlists; track p._id) {
+        <li>
+          <a [routerLink]="['/playlist', p._id]" class="sb-pl" (click)="close()" [title]="p.nombre">
+            <span class="sb-pl-cover"><app-cover [seed]="p._id" [alt]="'Portada de ' + p.nombre"></app-cover></span>
+            <span class="sb-pl-text sb-label">
+              <span class="sb-pl-name">{{ p.nombre }}</span>
+              <span class="sb-pl-count">{{ p.canciones?.length || 0 }} {{ (p.canciones?.length || 0) === 1 ? 'canción' : 'canciones' }}</span>
+            </span>
+          </a>
+        </li>
+      }
+      @if (playlists.length === 0) {
+        <li class="sb-empty sb-label">
+          <span>Todavía no tienes playlists.</span>
+          <button type="button" class="sb-empty-cta" (click)="createPlaylist()">Crea la primera</button>
+        </li>
+      }
+    </ul>
+
+    @if (genres.length > 0) {
+      <div class="sb-section-head sb-label"><span class="sb-section-label">Géneros</span></div>
+      <ul class="sb-genres sb-label">
+        @for (g of genres; track g.slug) {
+          <li>
+            <button type="button" class="sb-genre" (click)="goToGenre(g)">
+              <span class="sb-genre-name">{{ g.name }}</span>
+              <span class="sb-genre-count">{{ g.count }}</span>
+            </button>
+          </li>
+        }
+      </ul>
+    }
+
+    @if (isAdmin) {
+      <div class="sb-section-head sb-label"><span class="sb-section-label">Administración</span></div>
+      <a routerLink="/admin/solicitudes" routerLinkActive="active" class="sb-link" (click)="close()" title="Solicitudes de artistas">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="20" height="20" aria-hidden="true"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>
+        <span class="sb-label">Solicitudes de artistas</span>
+        @if (pending > 0) {
+          <span class="sb-badge" [attr.aria-label]="pending + ' pendientes'">{{ pending }}</span>
+        }
+      </a>
+    }
   </div>
 
-  <!-- Genre grid -->
-  <div class="genre-grid" *ngIf="genres.length > 0">
-    <button
-      class="genre-card"
-      *ngFor="let g of genres; let i = index"
-      [style.--i]="i"
-      [style.background]="g.gradient"
-      (click)="goToGenre(g)">
-      <span class="gc-icon">{{ g.icon }}</span>
-      <span class="gc-name">{{ g.name }}</span>
-      <span class="gc-count">{{ g.count }} {{ g.count === 1 ? 'canción' : 'canciones' }}</span>
-      <div class="gc-arrow">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="14" height="14">
-          <path d="M9 18l6-6-6-6"/>
-        </svg>
+  <div class="sb-mascot" [class.playing]="playing">
+    @if (tip) {
+      <div class="frog-bubble" role="status">
+        <button type="button" class="fb-close" (click)="tip = null" aria-label="Cerrar sugerencia">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" width="12" height="12" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+        <p class="fb-kicker">La rana sugiere…</p>
+        <p class="fb-title">{{ tipTitle }}</p>
+        <p class="fb-artist">{{ tipArtist }}</p>
+        <button type="button" class="fb-play" (click)="playTip()">
+          <svg viewBox="0 0 24 24" fill="currentColor" width="14" height="14" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+          Reproducir
+        </button>
       </div>
+    }
+    <button type="button" class="frog-btn" (click)="askFrog()" aria-label="La rana sugiere una canción" title="Pregúntale a la rana">
+    <svg viewBox="0 0 160 124" role="img" aria-label="Rana con audífonos sobre un nenúfar" class="sb-mascot-svg">
+
+        <ellipse cx="80" cy="110" rx="64" ry="11" fill="#14825A"/>
+
+        <ellipse cx="80" cy="107" rx="60" ry="10" fill="#1FB87A"/>
+
+        <ellipse cx="80" cy="105" rx="48" ry="6" fill="#34D399" opacity="0.55"/>
+
+        <path d="M80 107 L110 100" stroke="#14825A" stroke-width="2" stroke-linecap="round" opacity="0.6"/>
+
+        <ellipse cx="80" cy="92" rx="27" ry="17" fill="#3BCB75"/>
+
+        <ellipse cx="57" cy="104" rx="11" ry="5" fill="#4ADE80"/>
+
+        <ellipse cx="103" cy="104" rx="11" ry="5" fill="#4ADE80"/>
+
+        <g class="frog-head"><ellipse cx="80" cy="68" rx="35" ry="25" fill="#4ADE80"/>
+
+        <circle cx="60" cy="48" r="13" fill="#4ADE80"/>
+
+        <circle cx="100" cy="48" r="13" fill="#4ADE80"/>
+
+        <circle cx="60" cy="48" r="9" fill="#fff"/>
+
+        <circle cx="100" cy="48" r="9" fill="#fff"/>
+
+        <circle cx="62" cy="49" r="4.5" fill="#17161F"/>
+
+        <circle cx="98" cy="49" r="4.5" fill="#17161F"/>
+
+        <circle cx="63.5" cy="47" r="1.6" fill="#fff"/>
+
+        <circle cx="99.5" cy="47" r="1.6" fill="#fff"/>
+
+        <circle cx="54" cy="70" r="5" fill="#F9A8D4" opacity="0.7"/>
+
+        <circle cx="106" cy="70" r="5" fill="#F9A8D4" opacity="0.7"/>
+
+        <path d="M66 70 Q80 83 94 70" stroke="#15803D" stroke-width="3" fill="none" stroke-linecap="round"/>
+
+        <path d="M43 62 C39 14 121 14 117 62" stroke="#9C8CFF" stroke-width="6" fill="none" stroke-linecap="round"/>
+
+        <rect x="35" y="54" width="14" height="26" rx="7" fill="#9C8CFF"/>
+
+        <rect x="111" y="54" width="14" height="26" rx="7" fill="#9C8CFF"/>
+
+        <rect x="39" y="59" width="6" height="16" rx="3" fill="#B8ACFF"/>
+
+        <rect x="115" y="59" width="6" height="16" rx="3" fill="#B8ACFF"/>
+
+        </g>
+        <text x="130" y="34" font-size="19" fill="#B8ACFF" font-family="system-ui, sans-serif">♪</text>
+
+        <text x="16" y="38" font-size="16" fill="#F472B6" font-family="system-ui, sans-serif">♫</text>
+
+        <text x="140" y="66" font-size="12" fill="#9C8CFF" font-family="system-ui, sans-serif">♪</text>
+
+      </svg>
     </button>
   </div>
-
-  <!-- Loading skeleton -->
-  <div class="genre-grid" *ngIf="genres.length === 0">
-    <div class="genre-skeleton" *ngFor="let i of [1,2,3,4,5,6]"></div>
-  </div>
-
-  <!-- Admin section -->
-  <div class="sb-admin" *ngIf="isAdmin">
-    <span class="sb-section-label">Administración</span>
-    <a routerLink="/admin/solicitudes" class="sb-admin-btn" (click)="close()">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
-        <path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/>
-        <circle cx="9" cy="7" r="4"/>
-        <path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/>
-      </svg>
-      Solicitudes artistas
-    </a>
-  </div>
-
-
 </aside>

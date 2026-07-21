@@ -22,11 +22,12 @@ describe('GenreComponent', () => {
   beforeEach(async () => {
     songServiceSpy = jasmine.createSpyObj('SongService', ['getCanciones', 'setCurrentSong', 'setIsPlaying'], {
       currentSong$: of(null),
+      isPlaying$: of(false),
     });
     songServiceSpy.getCanciones.and.returnValue(of(mockSongs as any));
 
     const authServiceSpy = jasmine.createSpyObj('AuthService', ['isLogged', 'getToken'], { isLogged$: of(false) });
-    const uiStateSpy = jasmine.createSpyObj('UIStateService', ['toggle'], { sidebarOpen$: of(false) });
+    const uiStateSpy = jasmine.createSpyObj('UIStateService', ['toggle', 'toggleCollapsed'], { sidebarOpen$: of(false), sidebarCollapsed$: of(false) });
 
     await TestBed.configureTestingModule({
       imports: [GenreComponent, RouterTestingModule, HttpClientTestingModule],

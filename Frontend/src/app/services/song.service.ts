@@ -24,6 +24,9 @@ export class SongService {
 
   constructor(private http: HttpClient) {}
 
+  /** Canción cargada ahora mismo en el reproductor. */
+  get currentValue(): Cancion | null { return this.currentSongSource.value; }
+
   getCanciones(): Observable<Cancion[]> {
     return this.http
       .get<Cancion[]>(this.apiUrl, { headers: this.getHeaders() })

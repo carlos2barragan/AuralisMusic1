@@ -32,7 +32,7 @@ describe('ProfileComponent', () => {
     const authServiceSpy = jasmine.createSpyObj('AuthService', ['isLogged', 'getToken', 'getUserId'], {
       isLogged$: of(false),
     });
-    const uiStateSpy = jasmine.createSpyObj('UIStateService', ['toggle'], { sidebarOpen$: of(false) });
+    const uiStateSpy = jasmine.createSpyObj('UIStateService', ['toggle', 'toggleCollapsed'], { sidebarOpen$: of(false), sidebarCollapsed$: of(false) });
 
     playlistServiceSpy.getPlaylists.and.returnValue(of([]));
     userServiceSpy.fetchUserProfile.and.returnValue(of(mockUser));
