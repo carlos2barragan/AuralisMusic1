@@ -1,0 +1,72 @@
+@if (open) {
+  <aside class="np" aria-label="Reproduciendo ahora">
+    <header class="np-head">
+      <h2 class="np-title">Reproduciendo ahora</h2>
+      <button type="button" class="np-close" (click)="close()" aria-label="Cerrar panel">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" width="18" height="18" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      </button>
+    </header>
+
+    @if (song) {
+      <div class="np-body">
+        <div class="np-cover"><app-cover [src]="cover(song)" [seed]="seed(song)" [alt]="'Portada de ' + title(song)"></app-cover></div>
+        <div class="np-meta">
+          <p class="np-song">{{ title(song) }}</p>
+          @if (song.audius; as credit) {
+            <p class="np-artist">
+              <a [href]="credit.artistUrl" target="_blank" rel="noopener noreferrer">{{ credit.artistName }}</a>
+              <a class="np-src" [href]="credit.trackUrl" target="_blank" rel="noopener noreferrer">Audius</a>
+            </p>
+          } @else {
+            <p class="np-artist">{{ artist(song) }}</p>
+          }
+          @if (song.genero) { <span class="np-chip">{{ song.genero }}</span> }
+        </div>
+
+        <section class="np-section" aria-labelledby="np-lyrics">
+          <div class="np-lyrics-head">
+            <h3 id="np-lyrics">Letra</h3>
+            @if (lines.length) { <button type="button" class="np-link" (click)="openKaraoke()">Pantalla completa</button> }
+          </div>
+          @if (loadingLyrics) {
+            <p class="np-empty">Buscando la letra…</p>
+          } @else if (lines.length) {
+            <div class="np-lyrics">
+              @for (l of lines; track $index) { <p class="np-line" [class.on]="$index === idx">{{ l.text || '♪' }}</p> }
+            </div>
+          } @else if (plain) {
+            <p class="np-plain">{{ plain }}</p>
+          } @else {
+            <p class="np-empty">No encontramos la letra de esta canción.</p>
+          }
+        </section>
+
+        <section class="np-section" aria-labelledby="np-queue">
+          <h3 id="np-queue">Escuchado antes</h3>
+          @if (previous.length === 0) {
+            <p class="np-empty">Aquí aparecerán las canciones que escuches en esta sesión.</p>
+          } @else {
+            <ul class="np-list">
+              @for (p of previous; track p._id) {
+                <li>
+                  <button type="button" class="np-item" (click)="play(p)">
+                    <span class="np-thumb"><app-cover [src]="cover(p)" [seed]="seed(p)" alt=""></app-cover></span>
+                    <span class="np-item-text">
+                      <span class="np-item-title">{{ title(p) }}</span>
+                      <span class="np-item-artist">{{ artist(p) }}</span>
+                    </span>
+                  </button>
+                </li>
+              }
+            </ul>
+          }
+        </section>
+      </div>
+    } @else {
+      <div class="np-body np-none">
+        <p class="np-song">Nada suena todavía</p>
+        <p class="np-empty">Elige una canción y aquí verás su portada, su artista y su letra.</p>
+      </div>
+    }
+  </aside>
+}

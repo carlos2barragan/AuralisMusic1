@@ -1,0 +1,30 @@
+@if (open) {
+  <div class="k" role="dialog" aria-modal="true" aria-label="Letra en pantalla completa">
+    <button type="button" class="k-close" (click)="close()" aria-label="Cerrar letra">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" width="22" height="22" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg>
+    </button>
+
+    <aside class="k-side">
+      @if (song) {
+        <div class="k-cover"><app-cover [src]="cover(song)" [seed]="seed(song)" [alt]="'Portada de ' + title(song)"></app-cover></div>
+        <p class="k-title">{{ title(song) }}</p>
+        <p class="k-artist">{{ artist(song) }}</p>
+      }
+    </aside>
+
+    <section class="k-lyrics" aria-live="polite">
+      @if (loading) {
+        <p class="k-note">Buscando la letra…</p>
+      } @else if (lines.length) {
+        @for (l of lines; track $index) {
+          <p class="k-line" [class.on]="$index === idx" [class.past]="$index < idx">{{ l.text || '♪' }}</p>
+        }
+      } @else if (plain) {
+        <p class="k-note">Esta letra no está sincronizada.</p>
+        <p class="k-plain">{{ plain }}</p>
+      } @else {
+        <p class="k-note">No encontramos la letra de esta canción.</p>
+      }
+    </section>
+  </div>
+}

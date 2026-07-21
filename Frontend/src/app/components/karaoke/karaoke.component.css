@@ -1,0 +1,41 @@
+.k {
+  position: fixed; inset: 0; z-index: 500; display: grid; grid-template-columns: minmax(240px, 32%) 1fr; gap: 48px;
+  padding: 56px clamp(24px, 5vw, 80px); overflow: hidden;
+  background:
+    radial-gradient(90% 80% at 20% 10%, color-mix(in srgb, var(--ambient) 55%, transparent), transparent 70%),
+    radial-gradient(80% 70% at 90% 100%, color-mix(in srgb, var(--ambient) 30%, transparent), transparent 70%),
+    #0E0E14;
+  animation: k-in 0.25s var(--ease);
+}
+@keyframes k-in { from { opacity: 0; transform: scale(1.01); } to { opacity: 1; transform: none; } }
+
+.k-close {
+  position: absolute; top: 20px; right: 24px; z-index: 2; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%;
+  background: rgba(255, 255, 255, 0.1); color: var(--ink); transition: background 0.15s, transform 0.15s var(--ease);
+}
+.k-close:hover { background: rgba(255, 255, 255, 0.2); }
+.k-close:active { transform: scale(0.94); }
+
+.k-side { align-self: center; display: flex; flex-direction: column; gap: 6px; max-width: 360px; }
+.k-cover { width: 100%; aspect-ratio: 1; border-radius: var(--r-lg); overflow: hidden; margin-bottom: 14px; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5); }
+.k-title { font-family: var(--font-display); font-weight: 700; font-size: 26px; line-height: 1.2; }
+.k-artist { color: rgba(244, 241, 236, 0.75); font-size: 16px; }
+
+.k-lyrics { overflow-y: auto; padding: 38vh 8px; scrollbar-width: none; mask-image: linear-gradient(transparent, #000 18%, #000 82%, transparent); }
+.k-lyrics::-webkit-scrollbar { display: none; }
+.k-line {
+  margin: 0 0 18px; font-family: var(--font-display); font-weight: 700; font-size: clamp(26px, 3.2vw, 44px); line-height: 1.2;
+  color: rgba(244, 241, 236, 0.3); transition: color 0.25s, transform 0.25s var(--ease); transform-origin: left center;
+}
+.k-line.past { color: rgba(244, 241, 236, 0.45); }
+.k-line.on { color: #fff; transform: scale(1.04); text-shadow: 0 0 40px color-mix(in srgb, var(--ambient) 70%, transparent); }
+.k-note { color: rgba(244, 241, 236, 0.8); font-size: 18px; }
+.k-plain { margin-top: 16px; white-space: pre-line; font-size: 20px; line-height: 1.6; color: rgba(244, 241, 236, 0.7); }
+
+@media (max-width: 800px) {
+  .k { grid-template-columns: 1fr; gap: 16px; padding: 72px 20px 24px; }
+  .k-side { flex-direction: row; align-items: center; gap: 12px; max-width: none; }
+  .k-cover { width: 64px; margin: 0; flex-shrink: 0; }
+  .k-title { font-size: 18px; }
+  .k-lyrics { padding: 24vh 4px; }
+}
