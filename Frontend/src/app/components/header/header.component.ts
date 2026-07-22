@@ -5,14 +5,17 @@ import { FormsModule } from '@angular/forms';
 import { AuthService } from '../../services/auth.service';
 import { UIStateService } from '../../services/ui-state.service';
 import { SongService } from '../../services/song.service';
-import { SpotifyService, SpotifyTrack, SpotifyArtist } from '../../services/spotify.service';
+import { AlertService } from '../../services/alert.service';
+import { AudiusService, AudiusTrack } from '../../services/audius.service';
+import { GeometricCoverComponent } from '../geometric-cover/geometric-cover.component';
+import { coverUrl, songSeed, songTitle } from '../../utils/song-utils';
 import { Subject, Subscription } from 'rxjs';
 import { debounceTime, distinctUntilChanged, switchMap, catchError, of } from 'rxjs';
 
 @Component({
   selector: 'app-header',
   standalone: true,
-  imports: [RouterModule, CommonModule, FormsModule],
+  imports: [RouterModule, CommonModule, FormsModule, GeometricCoverComponent],
   templateUrl: './header.component.html',
   styleUrls: ['./header.component.css'],
 })
@@ -23,9 +26,8 @@ export class HeaderComponent implements OnInit, OnDestroy {
   searchQuery = '';
   songs: any[] = [];
   dbResults: any[] = [];
-  spotifyTracks: SpotifyTrack[] = [];
-  spotifyArtists: SpotifyArtist[] = [];
-  searchLoading = false;
+  audiusTracks: AudiusTrack[] = [];
+  private audiusLoading = false;
   isSearchOpen = false;
 
   private searchSubject = new Subject<string>();
@@ -35,35 +37,31 @@ export class HeaderComponent implements OnInit, OnDestroy {
     private authService: AuthService,
     private uiState: UIStateService,
     private songService: SongService,
-    private spotifyService: SpotifyService
+    private alert: AlertService,
+    private audius: AudiusService
   ) {}
 
   ngOnInit(): void {
     this.subs.add(this.uiState.sidebarOpen$.subscribe(v => this.sidebarOpen = v));
     this.songService.getCanciones().subscribe({ next: d => this.songs = d, error: () => {} });
 
+    // Audius: canciones completas.
     this.subs.add(
       this.searchSubject.pipe(
         debounceTime(320),
         distinctUntilChanged(),
         switchMap(q => {
           if (!q.trim()) {
-            this.spotifyTracks = [];
-            this.spotifyArtists = [];
-            this.searchLoading = false;
-            return of(null);
+            this.audiusTracks = [];
+            this.audiusLoading = false;
+            return of([] as AudiusTrack[]);
           }
-          this.searchLoading = true;
-          return this.spotifyService.search(q, 'track,artist', 6).pipe(
-            catchError(() => of(null))
-          );
+          this.audiusLoading = true;
+          return this.audius.searchTracks(q, 5);
         })
-      ).subscribe(result => {
-        this.searchLoading = false;
-        if (result) {
-          this.spotifyTracks = (result.tracks || []).slice(0, 5);
-          this.spotifyArtists = (result.artists || []).slice(0, 3);
-        }
+      ).subscribe(tracks => {
+        this.audiusTracks = tracks;
+        this.audiusLoading = false;
       })
     );
   }
@@ -71,6 +69,16 @@ export class HeaderComponent implements OnInit, OnDestroy {
   ngOnDestroy(): void {
     this.subs.unsubscribe();
   }
+
+  /** Inicial del nombre del usuario para el avatar. */
+  get userInitial(): string {
+    try {
+      const nombre = JSON.parse(localStorage.getItem('user') || 'null')?.nombre as string | undefined;
+      return nombre?.trim().charAt(0).toUpperCase() || '♪';
+    } catch { return '♪'; }
+  }
+
+  showNotifications(): void { this.alert.notify('info', 'Aún no tienes notificaciones nuevas'); }
 
   toggleMenu()    { this.menuOpen = !this.menuOpen; }
   toggleSidebar() { this.uiState.toggle(); }
@@ -96,8 +104,12 @@ export class HeaderComponent implements OnInit, OnDestroy {
       : [];
   }
 
+  get searchBusy(): boolean {
+    return this.audiusLoading;
+  }
+
   get hasResults(): boolean {
-    return this.dbResults.length > 0 || this.spotifyTracks.length > 0 || this.spotifyArtists.length > 0;
+    return this.audiusTracks.length > 0 || this.dbResults.length > 0;
   }
 
   playSong(song: any): void {
@@ -106,32 +118,33 @@ export class HeaderComponent implements OnInit, OnDestroy {
     this.clearSearch();
   }
 
-  playSpotifyTrack(track: SpotifyTrack): void {
+  playAudiusTrack(track: AudiusTrack): void {
+    this.songService.setCurrentSong(this.audius.toCancion(track));
+    this.songService.setIsPlaying(true);
     this.clearSearch();
-    this.spotifyService.itunesPreview(track.titulo, track.artista).subscribe(previewUrl => {
-      if (previewUrl) {
-        this.songService.setCurrentSong({
-          titulo: track.titulo,
-          cantante: { cantante: track.artista },
-          album: track.album,
-          imagen: track.imagen || '',
-          fileUrl: previewUrl,
-          _id: track.spotifyId,
-        } as any);
-        this.songService.setIsPlaying(true);
-      } else {
-        window.open(track.externalUrl, '_blank');
-      }
-    });
+  }
+
+  titleOf(s: any): string { return songTitle(s); }
+  coverOf(s: any): string { return coverUrl(s); }
+  seedOf(s: any): string { return songSeed(s); }
+
+  /** Ctrl+K enfoca el buscador desde cualquier pantalla. */
+  @HostListener('document:keydown', ['$event'])
+  onSearchShortcut(e: KeyboardEvent): void {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+      e.preventDefault();
+      const input = document.querySelector<HTMLInputElement>('.hs-input');
+      input?.focus();
+      input?.select();
+    }
   }
 
   clearSearch(): void {
     this.searchQuery = '';
     this.dbResults = [];
-    this.spotifyTracks = [];
-    this.spotifyArtists = [];
+    this.audiusTracks = [];
     this.isSearchOpen = false;
-    this.searchLoading = false;
+    this.audiusLoading = false;
   }
 
   logout() {

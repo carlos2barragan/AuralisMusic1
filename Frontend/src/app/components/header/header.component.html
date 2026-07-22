@@ -4,8 +4,10 @@
     <button class="hamburger" [class.is-open]="sidebarOpen" (click)="toggleSidebar()" aria-label="Menú">
       <span></span><span></span><span></span>
     </button>
-    <a routerLink="/home" class="logo-link">
-      <img src="https://res.cloudinary.com/dbt58u6ag/image/upload/v1740601259/uploads/zwutfwchdyr0qxo0b9vv.png" alt="Auralis" class="logo"/>
+    <a routerLink="/home" class="brand header-brand" aria-label="Auralis Music, ir al inicio">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15v-3a8 8 0 0116 0v3"/><rect x="2.5" y="14" width="4.5" height="7" rx="2"/><rect x="17" y="14" width="4.5" height="7" rx="2"/></svg>
+      </span>
     </a>
   </div>
 
@@ -20,103 +22,106 @@
       [ngModel]="searchQuery"
       (ngModelChange)="searchQuery = $event; onInput()"
       (focus)="openSearch()"
-      placeholder="Buscar canciones, artistas..."
+      placeholder="Buscar canciones o artistas"
+      aria-label="Buscar canciones o artistas"
       autocomplete="off"
-    />
-    <div class="hs-spinner" *ngIf="searchLoading"></div>
-    <button class="hs-clear" *ngIf="searchQuery && !searchLoading" (click)="clearSearch()" aria-label="Limpiar">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="12" height="12">
-        <path d="M18 6L6 18M6 6l12 12"/>
-      </svg>
-    </button>
+      />
+      @if (!searchQuery && !isSearchOpen) {
+        <kbd class="hs-kbd" aria-hidden="true">Ctrl K</kbd>
+      }
+      @if (searchBusy) {
+        <div class="hs-spinner"></div>
+      }
+      @if (searchQuery && !searchBusy) {
+        <button class="hs-clear" (click)="clearSearch()" aria-label="Limpiar">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="12" height="12">
+            <path d="M18 6L6 18M6 6l12 12"/>
+          </svg>
+        </button>
+      }
 
-    <!-- Results dropdown -->
-    <div class="hs-dropdown" *ngIf="isSearchOpen && searchQuery">
-
-      <!-- DB results -->
-      <ng-container *ngIf="dbResults.length > 0">
-        <div class="hs-section-label">En Auralis</div>
-        <div class="hs-item" *ngFor="let song of dbResults; let i = index" [style.--i]="i" (click)="playSong(song)">
-          <img *ngIf="song.imagen" [src]="song.imagen.startsWith('http') ? song.imagen : 'https://res.cloudinary.com/dbt58u6ag/image/upload/v1740519430/' + song.imagen" [alt]="song.titulo" class="hs-img"/>
-          <div class="hs-fallback-img" *ngIf="!song.imagen">♪</div>
-          <div class="hs-body">
-            <span class="hs-title">{{ song.titulo || 'Sin título' }}</span>
-            <span class="hs-artist">{{ song.cantante?.cantante || 'Artista' }}</span>
-          </div>
-          <button class="hs-play" title="Reproducir">
-            <svg viewBox="0 0 24 24" fill="currentColor" width="10" height="10"><path d="M5 3l14 9-14 9V3z"/></svg>
-          </button>
+      <!-- Results dropdown -->
+      @if (isSearchOpen && searchQuery) {
+        <div class="hs-dropdown">
+          <!-- Audius: canción completa -->
+          @if (audiusTracks.length > 0) {
+            <div class="hs-section-label">
+              Audius <span class="hs-tag hs-tag-full">Canción completa</span>
+            </div>
+            @for (t of audiusTracks; track t.id; let i = $index) {
+              <div class="hs-item hs-audius-item" [style.--i]="i" (click)="playAudiusTrack(t)">
+                <span class="hs-img"><app-cover [src]="t.artworkUrl" [seed]="t.id" [alt]="t.title"></app-cover></span>
+                <div class="hs-body">
+                  <span class="hs-title">{{ t.title }}</span>
+                  <span class="hs-artist">
+                    <a class="hs-credit" [href]="t.artist.profileUrl" target="_blank" rel="noopener noreferrer"
+                       (click)="$event.stopPropagation()" [title]="'Ver a ' + t.artist.name + ' en Audius'">{{ t.artist.name }}</a>
+                    · Audius
+                  </span>
+                </div>
+                <button class="hs-play" title="Reproducir completa" aria-label="Reproducir canción completa">
+                  <svg viewBox="0 0 24 24" fill="currentColor" width="10" height="10"><path d="M5 3l14 9-14 9V3z"/></svg>
+                </button>
+              </div>
+            }
+          }
+          <!-- DB results -->
+          @if (dbResults.length > 0) {
+            <div class="hs-section-label">En Auralis</div>
+            @for (song of dbResults; track song; let i = $index) {
+              <div class="hs-item" [style.--i]="i" (click)="playSong(song)">
+                <span class="hs-img"><app-cover [src]="coverOf(song)" [seed]="seedOf(song)" [alt]="titleOf(song)"></app-cover></span>
+                <div class="hs-body">
+                  <span class="hs-title">{{ titleOf(song) }}</span>
+                  <span class="hs-artist">{{ song.cantante?.cantante || 'Artista' }}</span>
+                </div>
+                <button class="hs-play" title="Reproducir">
+                  <svg viewBox="0 0 24 24" fill="currentColor" width="10" height="10"><path d="M5 3l14 9-14 9V3z"/></svg>
+                </button>
+              </div>
+            }
+          }
+          <!-- Empty -->
+          @if (!hasResults && !searchBusy) {
+            <p class="hs-empty">
+              Sin resultados para "{{ searchQuery }}"
+            </p>
+          }
+          @if (!hasResults && searchBusy) {
+            <p class="hs-empty">
+              Buscando...
+            </p>
+          }
         </div>
-      </ng-container>
+      }
+    </div>
 
-      <!-- Spotify tracks -->
-      <ng-container *ngIf="spotifyTracks.length > 0">
-        <div class="hs-section-label hs-spotify-label">
-          <svg viewBox="0 0 24 24" fill="currentColor" width="11" height="11" style="color:#1DB954"><path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.419 1.56-.299.421-1.02.599-1.559.3z"/></svg>
-          Spotify
-        </div>
-        <div class="hs-item hs-spotify-item" *ngFor="let t of spotifyTracks; let i = index" [style.--i]="i + dbResults.length" (click)="playSpotifyTrack(t)">
-          <img *ngIf="t.imagen" [src]="t.imagen" [alt]="t.titulo" class="hs-img"/>
-          <div class="hs-fallback-img hs-spotify-fallback" *ngIf="!t.imagen">🎵</div>
-          <div class="hs-body">
-            <span class="hs-title">{{ t.titulo }}</span>
-            <span class="hs-artist">{{ t.artista }} · {{ t.album }}</span>
-          </div>
-          <button class="hs-play hs-spotify-play" title="Reproducir preview">
-            <svg viewBox="0 0 24 24" fill="currentColor" width="10" height="10"><path d="M5 3l14 9-14 9V3z"/></svg>
-          </button>
-        </div>
-      </ng-container>
-
-      <!-- Spotify artists -->
-      <ng-container *ngIf="spotifyArtists.length > 0">
-        <div class="hs-section-label hs-spotify-label hs-artist-label">Artistas en Spotify</div>
-        <div class="hs-item hs-artist-item" *ngFor="let a of spotifyArtists; let i = index" [style.--i]="i + dbResults.length + spotifyTracks.length">
-          <img *ngIf="a.imagen" [src]="a.imagen" [alt]="a.nombre" class="hs-img hs-img-round"/>
-          <div class="hs-fallback-img hs-img-round hs-spotify-fallback" *ngIf="!a.imagen">🎤</div>
-          <div class="hs-body">
-            <span class="hs-title">{{ a.nombre }}</span>
-            <span class="hs-artist">{{ a.generos[0] || 'Artista' }} · {{ a.seguidores | number }} seguidores</span>
-          </div>
-          <a class="hs-play hs-ext-play" [href]="a.externalUrl" target="_blank" (click)="$event.stopPropagation()" title="Ver en Spotify">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="10" height="10"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6M15 3h6v6M10 14L21 3"/></svg>
+    <!-- Right: account -->
+    <div class="header-right">
+      <button type="button" class="bell-btn" (click)="showNotifications()" aria-label="Notificaciones">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="20" height="20" aria-hidden="true"><path d="M18 8a6 6 0 10-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 01-3.4 0"/></svg>
+        <span class="bell-dot" aria-hidden="true"></span>
+      </button>
+      <div class="dropdown">
+        <button class="account-btn" (click)="toggleMenu(); $event.stopPropagation()" aria-label="Mi cuenta">
+          <span class="avatar-icon">{{ userInitial }}</span>
+          <span class="chevron" [class.open]="menuOpen">▾</span>
+        </button>
+        <div class="dropdown-menu" [class.show]="menuOpen">
+          <a routerLink="/profile" class="dropdown-item" (click)="menuOpen = false">
+            Mi perfil
+          </a>
+          <a routerLink="/playlist" class="dropdown-item" (click)="menuOpen = false">
+            Mis playlists
+          </a>
+          <a routerLink="/subir" class="dropdown-item" (click)="menuOpen = false">
+            Subir canción
+          </a>
+          <div class="divider"></div>
+          <a class="dropdown-item logout" (click)="logout()">
+            Cerrar sesión
           </a>
         </div>
-      </ng-container>
-
-      <!-- Empty -->
-      <p class="hs-empty" *ngIf="!hasResults && !searchLoading">
-        Sin resultados para "{{ searchQuery }}"
-      </p>
-      <p class="hs-empty" *ngIf="!hasResults && searchLoading">
-        Buscando...
-      </p>
-    </div>
-  </div>
-
-  <!-- Right: account -->
-  <div class="header-right">
-    <div class="dropdown">
-      <button class="account-btn" (click)="toggleMenu(); $event.stopPropagation()">
-        <span class="avatar-icon">♪</span>
-        <span class="account-label">Mi cuenta</span>
-        <span class="chevron" [class.open]="menuOpen">▾</span>
-      </button>
-      <div class="dropdown-menu" [class.show]="menuOpen">
-        <a routerLink="/profile" class="dropdown-item" (click)="menuOpen = false">
-          <span class="item-icon">👤</span> Mi perfil
-        </a>
-        <a routerLink="/playlist" class="dropdown-item" (click)="menuOpen = false">
-          <span class="item-icon">🎵</span> Mis playlists
-        </a>
-        <a routerLink="/subir" class="dropdown-item" (click)="menuOpen = false">
-          <span class="item-icon">⬆️</span> Subir canción
-        </a>
-        <div class="divider"></div>
-        <a class="dropdown-item logout" (click)="logout()">
-          <span class="item-icon">🚪</span> Cerrar sesión
-        </a>
       </div>
     </div>
-  </div>
-</header>
+  </header>
