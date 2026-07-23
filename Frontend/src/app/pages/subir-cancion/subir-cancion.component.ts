@@ -1,6 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
-import { CommonModule } from '@angular/common';
+
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { SongService } from '../../services/song.service';
 import { HeaderComponent } from '../../components/header/header.component';
@@ -13,7 +13,7 @@ import { Router } from '@angular/router';
   standalone: true,
   templateUrl: './subir-cancion.component.html',
   styleUrls: ['./subir-cancion.component.css'],
-  imports: [CommonModule, FormsModule, ReactiveFormsModule, HeaderComponent, SidebarComponent]
+  imports: [FormsModule, ReactiveFormsModule, HeaderComponent, SidebarComponent]
 })
 export class SubirCancionComponent implements OnInit {
   cancionForm: FormGroup;

@@ -1,21 +1,12 @@
 <app-header></app-header>
 <app-sidebar></app-sidebar>
 
-<main class="main-content">
+<main class="main-content page-wrap">
 
-  <!-- Hero -->
-  <div class="upload-hero">
-    <div class="hero-bg"></div>
-    <div class="hero-orb hero-orb-1"></div>
-    <div class="hero-orb hero-orb-2"></div>
-    <div class="hero-body">
-      <div class="hero-icon">🎵</div>
-      <div>
-        <h1 class="hero-title">Sube tu música</h1>
-        <p class="hero-sub">Comparte tu arte con todos los oyentes de Auralis</p>
-      </div>
-    </div>
-  </div>
+  <header class="page-head">
+    <h1 class="page-title">Sube tu música</h1>
+    <p class="page-sub">Publica una canción y compártela con los oyentes de Auralis.</p>
+  </header>
 
   <!-- Form -->
   <div class="upload-container">
@@ -44,7 +35,9 @@
           <label class="form-label">Género <span class="required">*</span></label>
           <select class="form-input form-select" formControlName="genero">
             <option value="" disabled selected>Selecciona un género</option>
-            <option *ngFor="let g of generos" [value]="g">{{ g }}</option>
+            @for (g of generos; track g) {
+              <option [value]="g">{{ g }}</option>
+            }
           </select>
         </div>
       </div>
@@ -58,16 +51,14 @@
           <label class="form-label">Archivo de audio <span class="required">*</span></label>
           <label class="drop-zone" [class.has-file]="archivoCancion">
             <input type="file" class="drop-input" (change)="seleccionarArchivo($event, 'song')" accept="audio/*"/>
-            <ng-container *ngIf="!archivoCancion">
-              <div class="dz-icon">🎧</div>
+            @if (!archivoCancion) {
               <p class="dz-text">Arrastra tu audio aquí o <span class="dz-link">selecciona un archivo</span></p>
-              <p class="dz-hint">MP3, WAV, FLAC · Máx. 20 MB</p>
-            </ng-container>
-            <ng-container *ngIf="archivoCancion">
-              <div class="dz-icon">✅</div>
+              <p class="dz-hint">MP3, WAV o FLAC. Máximo 20 MB.</p>
+            }
+            @if (archivoCancion) {
               <p class="dz-text file-name">{{ nombreArchivo }}</p>
               <button type="button" class="dz-clear" (click)="$event.preventDefault(); limpiarAudio()">Cambiar archivo</button>
-            </ng-container>
+            }
           </label>
         </div>
 
@@ -76,17 +67,19 @@
           <label class="form-label">Portada <span class="optional">(opcional)</span></label>
           <label class="drop-zone drop-zone-img" [class.has-file]="archivoImagen">
             <input type="file" class="drop-input" (change)="seleccionarArchivo($event, 'image')" accept="image/*"/>
-            <img *ngIf="previewImagen" [src]="previewImagen" class="img-preview" alt="portada"/>
-            <ng-container *ngIf="!archivoImagen">
-              <div class="dz-icon">🖼️</div>
+            @if (previewImagen) {
+              <img [src]="previewImagen" class="img-preview" alt="portada"/>
+            }
+            @if (!archivoImagen) {
               <p class="dz-text">Sube una imagen de portada</p>
-              <p class="dz-hint">JPG, PNG, WEBP · Recomendado 800×800</p>
-            </ng-container>
-            <ng-container *ngIf="archivoImagen && !previewImagen">
-              <div class="dz-icon">✅</div>
+              <p class="dz-hint">JPG, PNG o WEBP. Recomendado 800×800.</p>
+            }
+            @if (archivoImagen && !previewImagen) {
               <p class="dz-text file-name">{{ nombreImagen }}</p>
-            </ng-container>
-            <button *ngIf="archivoImagen" type="button" class="dz-clear img-clear" (click)="$event.preventDefault(); limpiarImagen()">Cambiar imagen</button>
+            }
+            @if (archivoImagen) {
+              <button type="button" class="dz-clear img-clear" (click)="$event.preventDefault(); limpiarImagen()">Cambiar imagen</button>
+            }
           </label>
         </div>
       </div>
@@ -95,14 +88,22 @@
 
     <!-- Submit -->
     <div class="submit-row">
-      <div class="submit-hint" *ngIf="!archivoCancion">Selecciona un archivo de audio para continuar</div>
+      @if (!archivoCancion) {
+        <div class="submit-hint">Selecciona un archivo de audio para continuar</div>
+      }
       <button
         class="submit-btn"
         [disabled]="cargando || cancionForm.invalid || !archivoCancion"
         (click)="subirCancion()">
-        <span class="submit-spinner" *ngIf="cargando"></span>
-        <span *ngIf="!cargando">🚀 Publicar canción</span>
-        <span *ngIf="cargando">Subiendo...</span>
+        @if (cargando) {
+          <span class="submit-spinner"></span>
+        }
+        @if (!cargando) {
+          <span>Publicar canción</span>
+        }
+        @if (cargando) {
+          <span>Subiendo…</span>
+        }
       </button>
     </div>
   </div>
