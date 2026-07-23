@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { UserService } from '../../services/user.service';
 import { Router } from '@angular/router';
 import { RouterModule } from '@angular/router';
@@ -12,7 +12,7 @@ import { AlertService } from '../../services/alert.service';
   templateUrl: './register.component.html',
   styleUrls: ['./register.component.css'],
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterModule, FormsModule],
+  imports: [ReactiveFormsModule, RouterModule, FormsModule],
 })
 export class RegisterComponent {
   registerForm: FormGroup;
