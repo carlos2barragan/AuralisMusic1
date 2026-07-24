@@ -1,12 +1,12 @@
 import { Component, Input, Output, EventEmitter } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { Router } from '@angular/router';
 import { Cancion } from '../../models/cancion.model';
 
 @Component({
   selector: 'app-recent-songs',
   standalone: true,
-  imports: [CommonModule],
+  imports: [],
   templateUrl: './recent-songs.component.html',
   styleUrls: ['./recent-songs.component.css']
 })

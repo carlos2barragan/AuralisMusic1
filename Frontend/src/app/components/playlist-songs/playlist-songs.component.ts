@@ -2,7 +2,7 @@ import { ActivatedRoute } from '@angular/router';
 import { SongService } from '../../services/song.service';
 import { PlaylistService } from '../../services/playlist.service';
 import { Component, OnInit, Output, EventEmitter } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { forkJoin } from 'rxjs';
 
 @Component({
@@ -10,7 +10,7 @@ import { forkJoin } from 'rxjs';
   templateUrl: './playlist-songs.component.html',
   styleUrls: ['./playlist-songs.component.css'],
   standalone: true,
-  imports: [CommonModule]
+  imports: []
 })
 export class PlaylistSongsComponent implements OnInit {
   playlist: any = null;

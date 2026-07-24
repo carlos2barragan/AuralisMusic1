@@ -1,28 +1,5 @@
-.artist-info-container {
-    display: flex;
-    align-items: center;
-    padding: 1rem;
-    border: 1px solid #ccc;
-    border-radius: 8px;
-    background-color: #0c0c0c;
-    max-width: 300px; /* Ancho opcional */
-  }
-  
-  .artist-image {
-    width: 80px;
-    height: 80px;
-    border-radius: 50%;
-    object-fit: cover;
-    margin-right: 1rem;
-  }
-  
-  .artist-details h2 {
-    margin: 0;
-    font-size: 1.25rem;
-  }
-  
-  .artist-details p {
-    margin: 0;
-    color: #e2e2e2;
-  }
-  
+:host { display: block; }
+.artist-info-container { display: flex; align-items: center; gap: 20px; padding: 20px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg); }
+.artist-image { width: 96px; height: 96px; border-radius: 50%; object-fit: cover; flex-shrink: 0; }
+.artist-details h2 { font-size: 22px; font-weight: 600; }
+.artist-details p { margin-top: 6px; color: var(--muted); }

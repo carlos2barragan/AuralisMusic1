@@ -2,13 +2,13 @@ import { Component, inject, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { PlaylistService } from '../../services/playlist.service';
 import { catchError, of } from 'rxjs';
-import { CommonModule } from '@angular/common';
+
 import { Cancion } from '../../models/cancion.model';
 import { Router } from '@angular/router';
 import { SongService } from '../../services/song.service'; 
 @Component({
   selector: 'app-playlist',
-  imports: [CommonModule, FormsModule],
+  imports: [FormsModule],
   templateUrl: './playlist.component.html',
   styleUrls: ['./playlist.component.css'],
   standalone: true

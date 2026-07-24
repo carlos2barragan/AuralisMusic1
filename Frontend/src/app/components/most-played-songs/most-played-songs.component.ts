@@ -1,12 +1,12 @@
 import { Component, Input, Output, EventEmitter } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { Router } from '@angular/router';
 import { Cancion } from '../../models/cancion.model';
 
 @Component({
   selector: 'app-most-played-songs',
   standalone: true,
-  imports: [CommonModule],
+  imports: [],
   templateUrl: './most-played-songs.component.html',
   styleUrls: ['./most-played-songs.component.css']
 })

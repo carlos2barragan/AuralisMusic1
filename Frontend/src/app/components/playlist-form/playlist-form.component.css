@@ -1,0 +1,14 @@
+:host { display: block; }
+.create-playlist {
+  display: flex; flex-direction: column; gap: 12px;
+  max-width: 400px; padding: 24px;
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg);
+}
+.create-playlist h3 { font-size: 18px; font-weight: 600; }
+.playlist-name-input {
+  height: 44px; padding: 0 14px;
+  border: 1px solid var(--line-strong); border-radius: var(--r-sm); outline: 0;
+}
+.playlist-name-input:focus { border-color: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft); }
+.create-playlist-btn { height: 44px; border-radius: var(--r-sm); background: var(--accent-grad); color: var(--on-accent); font-weight: 600; }
+.create-playlist-btn:hover { filter: brightness(1.12); }

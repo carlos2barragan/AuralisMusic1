@@ -1,116 +1,31 @@
-.playlist-songs-wrapper {
-  padding: 24px 40px;
-}
-
-/* ── Song list ── */
-.song-list {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.song-row {
-  display: grid;
-  grid-template-columns: 36px 44px 1fr auto 40px;
-  align-items: center;
-  gap: 14px;
-  padding: 10px 14px;
-  border-radius: 10px;
-  cursor: pointer;
-  animation: rowIn 0.3s calc(var(--i, 0) * 40ms) both;
-  transition: background 0.15s;
-}
-@keyframes rowIn {
-  from { opacity: 0; transform: translateX(-12px); }
-  to   { opacity: 1; transform: translateX(0); }
-}
-.song-row:hover {
-  background: rgba(178,161,121,0.06);
-}
-
-.song-num {
-  font-size: 13px;
-  color: #8888a0;
-  text-align: center;
-  width: 24px;
-  transition: opacity 0.15s;
-}
-.song-row:hover .song-num { opacity: 0; }
-
-.song-img {
-  width: 44px; height: 44px;
-  border-radius: 6px;
-  object-fit: cover;
-  transition: transform 0.2s;
-}
-.song-row:hover .song-img { transform: scale(1.05); }
-
-.song-info {
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-  min-width: 0;
-}
-.song-title {
-  font-size: 14px;
-  font-weight: 600;
-  color: #fff;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.song-artist {
-  font-size: 12px;
-  color: #8888a0;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  transition: color 0.15s;
-}
-.song-row:hover .song-artist { color: #B2A179; }
-
-.song-album {
-  font-size: 12px;
-  color: #8888a0;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  max-width: 140px;
-}
-
-.song-play-btn {
-  width: 30px; height: 30px;
-  border-radius: 50%;
-  background: #B2A179;
-  color: #000;
-  border: none;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  opacity: 0;
-  transform: scale(0.8);
-  transition: opacity 0.15s, transform 0.2s;
-}
-.song-row:hover .song-play-btn {
-  opacity: 1;
-  transform: scale(1);
-}
-
-/* ── Empty state ── */
-.empty-state {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  padding: 60px 20px;
-  text-align: center;
-  color: #8888a0;
-}
-.empty-icon { font-size: 48px; margin-bottom: 12px; opacity: 0.5; }
-.empty-state p { font-size: 14px; margin: 0; }
-
-@media (max-width: 768px) {
-  .playlist-songs-wrapper { padding: 20px; }
-  .song-row { grid-template-columns: 28px 38px 1fr 36px; }
-  .song-album { display: none; }
-}
+:host { display: block; }
+
+.song-list { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg); overflow: hidden; }
+.song-row {
+  display: grid;
+  grid-template-columns: 32px 48px minmax(0, 2fr) minmax(0, 1fr) 36px;
+  align-items: center; gap: 14px;
+  height: 68px; padding: 0 16px;
+  cursor: pointer; transition: background 0.12s;
+}
+.song-row + .song-row { border-top: 1px solid var(--line); }
+.song-row:hover { background: var(--surface-2); }
+.song-num { color: var(--muted); font-variant-numeric: tabular-nums; text-align: center; }
+.song-img { width: 48px; height: 48px; border-radius: var(--r-sm); object-fit: cover; background: var(--surface-2); }
+.song-info { display: flex; flex-direction: column; min-width: 0; grid-column: 3; }
+.song-title { font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.song-artist { font-size: 14px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.song-album { color: var(--muted); font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.song-play-btn {
+  display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%;
+  background: var(--accent-grad); color: var(--on-accent); opacity: 0; transition: opacity 0.12s;
+}
+.song-row:hover .song-play-btn, .song-play-btn:focus-visible { opacity: 1; }
+
+.empty-state { padding: 56px 24px; text-align: center; color: var(--muted); background: var(--surface); border: 1px dashed var(--line-strong); border-radius: var(--r-lg); }
+
+@media (max-width: 720px) {
+  .song-row { grid-template-columns: 48px minmax(0, 1fr) 36px; }
+  .song-num, .song-album { display: none; }
+  .song-info { grid-column: auto; }
+}

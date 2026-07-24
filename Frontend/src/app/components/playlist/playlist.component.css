@@ -1,134 +1,30 @@
-.pl-wrapper { width: 100%; }
-
-/* ── Grid ── */
-.pl-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
-  gap: 20px;
-}
-
-/* ── Card ── */
-.pl-card {
-  background: linear-gradient(145deg, #1e1e2e, #181828);
-  border: 1px solid rgba(255,255,255,0.05);
-  border-radius: 14px;
-  overflow: hidden;
-  cursor: pointer;
-  animation: cardIn 0.4s calc(var(--i, 0) * 60ms) both;
-  transition: transform 0.25s cubic-bezier(0.22,1,0.36,1),
-              box-shadow 0.25s ease,
-              border-color 0.2s;
-}
-@keyframes cardIn {
-  from { opacity: 0; transform: translateY(16px) scale(0.95); }
-  to   { opacity: 1; transform: translateY(0) scale(1); }
-}
-.pl-card:hover {
-  transform: translateY(-6px) scale(1.02);
-  box-shadow:
-    0 20px 50px rgba(0,0,0,0.5),
-    0 0 0 1px rgba(178,161,121,0.2);
-  border-color: rgba(178,161,121,0.2);
-}
-
-/* ── Cover ── */
-.pl-card-cover {
-  position: relative;
-  aspect-ratio: 1;
-  overflow: hidden;
-}
-.pl-cover-gradient {
-  width: 100%; height: 100%;
-  background: linear-gradient(135deg,
-    hsl(var(--hue, 260), 50%, 20%) 0%,
-    hsl(var(--hue, 260), 40%, 12%) 100%);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: transform 0.4s ease;
-}
-.pl-card:hover .pl-cover-gradient { transform: scale(1.08); }
-
-.pl-cover-icon {
-  font-size: 48px;
-  opacity: 0.35;
-  user-select: none;
-}
-
-.pl-card-overlay {
-  position: absolute;
-  inset: 0;
-  background: rgba(0,0,0,0.4);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  opacity: 0;
-  transition: opacity 0.2s;
-}
-.pl-card:hover .pl-card-overlay { opacity: 1; }
-
-.pl-play-btn {
-  background: #B2A179;
-  color: #000;
-  border: none;
-  width: 48px; height: 48px;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  box-shadow: 0 4px 20px rgba(178,161,121,0.5);
-  transform: scale(0.8) translateY(6px);
-  transition: transform 0.2s cubic-bezier(0.22,1,0.36,1);
-}
-.pl-card:hover .pl-play-btn {
-  transform: scale(1) translateY(0);
-}
-
-/* ── Card info ── */
-.pl-card-info {
-  padding: 14px 14px 12px;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-.pl-card-name {
-  font-size: 14px;
-  font-weight: 700;
-  color: #fff;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.pl-card-count {
-  font-size: 12px;
-  color: #8888a0;
-  transition: color 0.2s;
-}
-.pl-card:hover .pl-card-count { color: #B2A179; }
-
-/* ── Empty state ── */
-.pl-empty {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  padding: 60px 20px;
-  text-align: center;
-  color: #8888a0;
-}
-.pl-empty-icon {
-  font-size: 56px;
-  margin-bottom: 16px;
-  opacity: 0.5;
-}
-.pl-empty h3 {
-  font-size: 18px;
-  font-weight: 700;
-  color: #fff;
-  margin: 0 0 8px;
-}
-.pl-empty p {
-  font-size: 14px;
-  color: #8888a0;
-  margin: 0;
-}
+:host { display: block; }
+
+.pl-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 28px 20px; }
+.pl-card { cursor: pointer; min-width: 0; }
+.pl-card-cover { position: relative; aspect-ratio: 1; border-radius: var(--r-md); overflow: hidden; }
+.pl-cover-gradient {
+  width: 100%; height: 100%;
+  display: grid; place-items: center;
+  background: var(--accent-soft); color: var(--accent);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+}
+.pl-cover-icon { font-size: 44px; }
+.pl-card-overlay {
+  position: absolute; inset: 0;
+  display: flex; align-items: flex-end; justify-content: flex-end; padding: 10px;
+  opacity: 0; transition: opacity 0.18s;
+}
+.pl-card:hover .pl-card-overlay, .pl-card:focus-within .pl-card-overlay { opacity: 1; }
+.pl-play-btn { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--accent-grad); color: var(--on-accent); }
+.pl-card-info { display: flex; flex-direction: column; margin-top: 10px; }
+.pl-card-name { font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pl-card-count { font-size: 14px; color: var(--muted); }
+
+.pl-empty {
+  padding: 56px 24px; text-align: center;
+  background: var(--surface); border: 1px dashed var(--line-strong); border-radius: var(--r-lg);
+}
+.pl-empty h3 { font-size: 20px; font-weight: 600; }
+.pl-empty p { margin-top: 6px; color: var(--muted); }

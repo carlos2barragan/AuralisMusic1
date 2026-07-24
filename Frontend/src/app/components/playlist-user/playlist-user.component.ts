@@ -2,7 +2,7 @@ import { Component, Input, OnInit } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { PlaylistService } from '../../services/playlist.service';
 import { SongService } from '../../services/song.service';
-import { CommonModule } from '@angular/common';
+
 import { PlaylistSongsComponent } from '../../components/playlist-songs/playlist-songs.component';
 
 @Component({
@@ -10,7 +10,7 @@ import { PlaylistSongsComponent } from '../../components/playlist-songs/playlist
   templateUrl: './playlist-user.component.html',
   styleUrls: ['./playlist-user.component.css'],
   standalone: true,
-  imports: [CommonModule, PlaylistSongsComponent]
+  imports: [PlaylistSongsComponent]
 })
 export class PlaylistUserComponent implements OnInit {
   @Input() playlist: any = null;

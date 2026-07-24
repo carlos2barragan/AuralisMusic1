@@ -1,4 +1,4 @@
-import { CommonModule } from '@angular/common';
+
 import { Component, Input } from '@angular/core';
 
 @Component({
@@ -6,7 +6,7 @@ import { Component, Input } from '@angular/core';
   templateUrl: './artist-info.component.html',
   styleUrls: ['./artist-info.component.css'],
   standalone: true,
-  imports: [CommonModule]
+  imports: []
 })
 export class ArtistInfoComponent {
   @Input() name: string = 'Desconocido';
