@@ -5,13 +5,15 @@ import { HeaderComponent } from '../../components/header/header.component';
 import { SidebarComponent } from '../../components/sidebar/sidebar.component';
 import { SongService } from '../../services/song.service';
 import { Subscription } from 'rxjs';
+import { GeometricCoverComponent } from '../../components/geometric-cover/geometric-cover.component';
+import { songTitle } from '../../utils/song-utils';
 
 interface GenreMeta { icon: string; gradient: string; accent: string; }
 
 @Component({
   selector: 'app-genre',
   standalone: true,
-  imports: [CommonModule, RouterModule, HeaderComponent, SidebarComponent],
+  imports: [CommonModule, RouterModule, HeaderComponent, SidebarComponent, GeometricCoverComponent],
   templateUrl: './genre.component.html',
   styleUrls: ['./genre.component.css']
 })
@@ -103,4 +105,6 @@ export class GenreComponent implements OnInit, OnDestroy {
     const id = song?.cantante?._id;
     if (id) this.router.navigate(['/artist', id]);
   }
+
+  titleOf(song: any): string { return songTitle(song); }
 }

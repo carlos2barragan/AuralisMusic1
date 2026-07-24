@@ -1,5 +1,5 @@
 import { Component, OnInit } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { ActivatedRoute, RouterModule } from '@angular/router';
 import { HeaderComponent } from '../../components/header/header.component';
 import { SidebarComponent } from '../../components/sidebar/sidebar.component';
@@ -11,7 +11,7 @@ import { Cancion } from '../../models/cancion.model';
 @Component({
   selector: 'app-artist-info',
   standalone: true,
-  imports: [CommonModule, RouterModule, HeaderComponent, SidebarComponent],
+  imports: [RouterModule, HeaderComponent, SidebarComponent],
   templateUrl: './artist-info.component.html',
   styleUrls: ['./artist-info.component.css'],
 })

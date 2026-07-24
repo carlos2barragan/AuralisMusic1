@@ -2,7 +2,7 @@ import { Component, OnInit, Output, EventEmitter } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { PlaylistService } from '../../services/playlist.service';
 import { SongService } from '../../services/song.service';
-import { CommonModule } from '@angular/common';
+
 import { HeaderComponent } from '../../components/header/header.component';
 import { PlaylistUserComponent } from '../../components/playlist-user/playlist-user.component';
 import { SidebarComponent } from '../../components/sidebar/sidebar.component';
@@ -12,7 +12,7 @@ import { SidebarComponent } from '../../components/sidebar/sidebar.component';
   selector: 'app-private-playlist',
   templateUrl: './private-playlist.component.html',
   styleUrls: ['./private-playlist.component.css'],
-  imports: [CommonModule, HeaderComponent, PlaylistUserComponent, SidebarComponent]
+  imports: [HeaderComponent, PlaylistUserComponent, SidebarComponent]
 })
 export class PrivatePlaylistComponent implements OnInit {
   playlist: any = null;
