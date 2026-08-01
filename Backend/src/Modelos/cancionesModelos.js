@@ -8,6 +8,7 @@ const cancionesSchema = new mongoose.Schema({
     imagen: { type: String },
     fileUrl: { type: String, required: true },
     plays: { type: Number, default: 0 },
+    estado: { type: String, enum: ["publicada", "revision", "oculta"], default: "publicada" },
   }, { timestamps: true });
 
 
