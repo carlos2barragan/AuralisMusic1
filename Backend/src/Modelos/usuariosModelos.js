@@ -18,8 +18,17 @@ const usuarioSchema = new mongoose.Schema({
   config: {
     perfilPublico: { type: Boolean, default: true },
     mostrarHistorial: { type: Boolean, default: true },
-    notificaciones: { type: Boolean, default: true }
-  }
+    notificaciones: { type: Boolean, default: true },
+    notifTipos: {
+      lanzamientos: { type: Boolean, default: true },
+      artistas: { type: Boolean, default: true },
+      misCanciones: { type: Boolean, default: true },
+      sistema: { type: Boolean, default: true }
+    },
+    notifEmail: { type: Boolean, default: false }
+  },
+  suspendido: { type: Boolean, default: false },
+  suspendidoMotivo: { type: String, default: "" }
 }, { timestamps: true });
 
 const Usuario = mongoose.model("Usuario", usuarioSchema);
