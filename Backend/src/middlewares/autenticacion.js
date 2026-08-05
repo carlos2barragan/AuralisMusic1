@@ -1,4 +1,5 @@
 import jwt from "jsonwebtoken";
+import { estaSuspendido } from "../servicios/suspendidos.js";
 export const tokenValido = (req, res, next) => {
   const token = req.header('Authorization')?.split(' ')[1];
   
