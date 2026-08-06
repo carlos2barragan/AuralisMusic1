@@ -7,6 +7,9 @@ export const tokenValido = (req, res, next) => {
 
   try {
     const verificado = jwt.verify(token, process.env.JWT_SECRET);
+    if (estaSuspendido(verificado.id)) {
+      return res.status(403).json({ message: 'Tu cuenta está suspendida.', suspendida: true });
+    }
     req.usuario = verificado;
     next();
   } catch (error) {
