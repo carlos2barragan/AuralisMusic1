@@ -31,3 +31,28 @@ export function aceptaTipo(usuario, tipo) {
 }
 
 /** Crea la notificación respetando las preferencias. Nunca lanza: un aviso no debe romper la acción original. */
+export async function notificar(usuarioId, datos) {
+  try {
+    if (!usuarioId) return null;
+    const usuario = await Usuario.findById(usuarioId).select("config email nombre");
+    if (!usuario || !aceptaTipo(usuario, datos.tipo)) return null;
+    const n = await Notificacion.create({ ...datos, usuario: usuario._id });
+    if (usuario.config?.notifEmail) enviarCorreoNotificacion(usuario.email, datos);
+    return n;
+  } catch (e) {
+    console.error("No se pudo crear la notificación:", e.message);
+    return null;
+  }
+}
+
+export async function notificarAdmins(datos) {
+  try {
+    const admins = await Usuario.find({ rol: "administrador", suspendido: { $ne: true } }).select("_id");
+    return await Promise.all(admins.map((a) => notificar(a._id, datos)));
+  } catch (e) {
+    console.error("No se pudo avisar a los administradores:", e.message);
+    return [];
+  }
+}
+
+/** Usuario dueño de un perfil de cantante (vínculo directo o, en cuentas antiguas, por nombre). */
