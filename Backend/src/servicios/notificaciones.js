@@ -56,3 +56,30 @@ export async function notificarAdmins(datos) {
 }
 
 /** Usuario dueño de un perfil de cantante (vínculo directo o, en cuentas antiguas, por nombre). */
+export async function usuarioDeCantante(cantante) {
+  if (!cantante) return null;
+  if (cantante.usuario) return Usuario.findById(cantante.usuario).select("_id nombre");
+  return Usuario.findOne({ nombre: cantante.cantante, rol: "cantante" }).select("_id nombre");
+}
+
+export async function notificarSeguidores(cantanteId, datos) {
+  try {
+    const filas = await Seguimiento.find({ cantante: cantanteId }).select("seguidor");
+    return await Promise.all(filas.map((f) => notificar(f.seguidor, datos)));
+  } catch (e) {
+    console.error("No se pudo avisar a los seguidores:", e.message);
+    return [];
+  }
+}
+
+export async function notificarDuenoDeCantante(cantanteId, datos, exceptoUsuarioId) {
+  try {
+    const cantante = await Cantante.findById(cantanteId);
+    const dueno = await usuarioDeCantante(cantante);
+    if (!dueno || String(dueno._id) === String(exceptoUsuarioId)) return null;
+    return await notificar(dueno._id, datos);
+  } catch (e) {
+    console.error("No se pudo avisar al artista:", e.message);
+    return null;
+  }
+}
