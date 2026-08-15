@@ -19,3 +19,39 @@ export const misSeguidos = async (req, res) => {
   } catch (e) { res.status(500).json({ message: "Error al obtener los artistas seguidos" }); }
 };
 
+export const seguir = async (req, res) => {
+  try {
+    const { cantanteId } = req.params;
+    if (!idValido(cantanteId)) return res.status(400).json({ message: "ID no válido" });
+    const cantante = await Cantante.findById(cantanteId);
+    if (!cantante) return res.status(404).json({ message: "Artista no encontrado" });
+
+    const r = await Seguimiento.updateOne(
+      { seguidor: req.usuario.id, cantante: cantanteId },
+      { $setOnInsert: { seguidor: req.usuario.id, cantante: cantanteId } },
+      { upsert: true });
+
+    // Solo avisamos la primera vez, no si ya lo seguía.
+    if (r.upsertedCount) {
+      const dueno = await usuarioDeCantante(cantante);
+      const yo = await Usuario.findById(req.usuario.id).select("nombre");
+      if (dueno && String(dueno._id) !== String(req.usuario.id)) {
+        await notificar(dueno._id, {
+          tipo: "seguidor", actor: yo?.nombre || "Alguien", texto: "empezó a seguirte",
+          datos: { usuarioId: String(req.usuario.id), cantanteId: String(cantante._id) },
+        });
+      }
+    }
+    res.status(r.upsertedCount ? 201 : 200).json({ siguiendo: true });
+  } catch (e) { res.status(500).json({ message: "Error al seguir al artista" }); }
+};
+
+export const dejarDeSeguir = async (req, res) => {
+  try {
+    if (!idValido(req.params.cantanteId)) return res.status(400).json({ message: "ID no válido" });
+    await Seguimiento.deleteOne({ seguidor: req.usuario.id, cantante: req.params.cantanteId });
+    res.json({ siguiendo: false });
+  } catch (e) { res.status(500).json({ message: "Error al dejar de seguir" }); }
+};
+
+/* ───────── Presencia ───────── */
