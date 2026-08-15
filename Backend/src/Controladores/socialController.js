@@ -55,3 +55,16 @@ export const dejarDeSeguir = async (req, res) => {
 };
 
 /* ───────── Presencia ───────── */
+export const registrarLatido = async (req, res) => {
+  try {
+    const { escuchando, cancion } = req.body || {};
+    const c = cancion && typeof cancion === "object" ? {
+      id: recortar(cancion.id, 60), titulo: recortar(cancion.titulo, 120), cantante: recortar(cancion.cantante, 120),
+      imagen: recortar(cancion.imagen, 300), fuente: cancion.fuente === "audius" ? "audius" : "auralis",
+    } : null;
+    latido(req.usuario.id, { escuchando: !!escuchando && !!c?.titulo, cancion: c });
+    res.status(204).end();
+  } catch (e) { res.status(500).json({ message: "Error al registrar presencia" }); }
+};
+
+/* ───────── Reportes de contenido ───────── */
