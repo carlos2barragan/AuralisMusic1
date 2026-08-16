@@ -68,3 +68,32 @@ export const registrarLatido = async (req, res) => {
 };
 
 /* ───────── Reportes de contenido ───────── */
+export const crearReporte = async (req, res) => {
+  try {
+    const { tipo, objetivoId, motivo, detalle } = req.body || {};
+    if (!["cancion", "perfil", "playlist"].includes(tipo)) return res.status(400).json({ message: "Tipo de contenido no válido" });
+    if (!idValido(objetivoId)) return res.status(400).json({ message: "ID no válido" });
+    const motivoLimpio = recortar(motivo, 120);
+    if (!motivoLimpio) return res.status(400).json({ message: "Indica el motivo del reporte" });
+
+    let nombre = "";
+    if (tipo === "cancion") { const c = await Canciones.findById(objetivoId).select("titulo album"); nombre = c?.titulo || c?.album; }
+    if (tipo === "perfil") nombre = (await Usuario.findById(objetivoId).select("nombre"))?.nombre;
+    if (tipo === "playlist") nombre = (await Playlist.findById(objetivoId).select("nombre"))?.nombre;
+    if (!nombre) return res.status(404).json({ message: "No encontramos ese contenido" });
+
+    const repetido = await Reporte.findOne({ tipo, objetivoId, reportadoPor: req.usuario.id, estado: "pendiente" });
+    if (repetido) return res.status(409).json({ message: "Ya reportaste este contenido" });
+
+    const reporte = await Reporte.create({
+      tipo, objetivoId, objetivoNombre: nombre, motivo: motivoLimpio, detalle: recortar(detalle, 600), reportadoPor: req.usuario.id });
+    const yo = await Usuario.findById(req.usuario.id).select("nombre");
+    await notificarAdmins({
+      tipo: "reporte", actor: yo?.nombre || "Un usuario", texto: `reportó ${tipo === "cancion" ? "la canción" : tipo === "perfil" ? "el perfil" : "la playlist"} “${nombre}”`,
+      detalle: motivoLimpio, datos: { reporteId: String(reporte._id) },
+    });
+    res.status(201).json({ message: "Gracias, revisaremos el contenido", id: reporte._id });
+  } catch (e) { res.status(500).json({ message: "Error al enviar el reporte" }); }
+};
+
+/* ───────── Perfil público (sin correo ni datos privados) ───────── */
