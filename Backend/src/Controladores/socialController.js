@@ -97,3 +97,15 @@ export const crearReporte = async (req, res) => {
 };
 
 /* ───────── Perfil público (sin correo ni datos privados) ───────── */
+export const perfilPublico = async (req, res) => {
+  try {
+    if (!idValido(req.params.id)) return res.status(400).json({ message: "ID no válido" });
+    const u = await Usuario.findById(req.params.id).select("nombre avatar rol createdAt config suspendido");
+    if (!u || u.suspendido) return res.status(404).json({ message: "Perfil no encontrado" });
+    if (u.config?.perfilPublico === false) {
+      return res.json({ _id: u._id, nombre: u.nombre, privado: true });
+    }
+    const cantante = u.rol === "cantante" ? await Cantante.findOne({ $or: [{ usuario: u._id }, { cantante: u.nombre }] }).select("_id") : null;
+    res.json({ _id: u._id, nombre: u.nombre, avatar: u.avatar, rol: u.rol, miembroDesde: u.createdAt, cantanteId: cantante?._id || null, privado: false });
+  } catch (e) { res.status(500).json({ message: "Error al obtener el perfil" }); }
+};
