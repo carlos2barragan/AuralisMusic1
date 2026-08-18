@@ -1,0 +1,50 @@
+import mongoose from "mongoose";
+import Usuario from "../Modelos/usuariosModelos.js";
+import Cantante from "../Modelos/cantanteModelos.js";
+import Canciones from "../Modelos/cancionesModelos.js";
+import Playlist from "../Modelos/playlistModelos.js";
+import Solicitud from "../Modelos/solicitudModelos.js";
+import Reporte from "../Modelos/reporteModelos.js";
+import Genero from "../Modelos/generoModelos.js";
+import Reproduccion from "../Modelos/reproduccionModelos.js";
+import { notificar, usuarioDeCantante } from "../servicios/notificaciones.js";
+import { idsEnLinea, resumenEnVivo, historialMuestras, desconectar } from "../servicios/presencia.js";
+import { marcarSuspendido, quitarSuspension } from "../servicios/suspendidos.js";
+
+const DIA = 86_400_000;
+const idValido = (id) => mongoose.Types.ObjectId.isValid(id);
+const escapar = (s) => String(s).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+const ROLES = ["usuario", "cantante", "administrador"];
+
+const diaUTC = (t) => new Date(Math.floor(t / DIA) * DIA);
+const clave = (d) => d.toISOString().slice(0, 10);
+
+/** Conteos por día de los últimos `dias` días (el último elemento es hoy), con los días vacíos en 0. */
+export async function serieDiaria(Modelo, { dias, campo = "createdAt", porId = false, match = {}, ahora = Date.now() }) {
+  const desde = new Date(diaUTC(ahora).getTime() - (dias - 1) * DIA);
+  const filtro = porId
+    ? { ...match, _id: { $gte: mongoose.Types.ObjectId.createFromTime(Math.floor(desde.getTime() / 1000)) } }
+    : { ...match, [campo]: { $gte: desde } };
+  const fecha = porId ? { $toDate: "$_id" } : `$${campo}`;
+  const filas = await Modelo.aggregate([
+    { $match: filtro },
+    { $group: { _id: { $dateToString: { format: "%Y-%m-%d", date: fecha } }, n: { $sum: 1 } } },
+  ]);
+  const mapa = new Map(filas.map((f) => [f._id, f.n]));
+  return Array.from({ length: dias }, (_, i) => mapa.get(clave(new Date(desde.getTime() + i * DIA))) || 0);
+}
+
+export const suma = (a) => a.reduce((x, y) => x + y, 0);
+
+/** Cambio porcentual respecto a la semana anterior; null si no hay base para comparar. */
+export function variacion(actual, anterior) {
+  if (!anterior) return null;
+  return Math.round(((actual - anterior) / anterior) * 100);
+}
+
+function tarjetaSemanal(serie14, valor) {
+  const ult = serie14.slice(7);
+  return { valor, serie: ult, delta: variacion(suma(ult), suma(serie14.slice(0, 7))) };
+}
+
+/* ───────── Panel general ───────── */
