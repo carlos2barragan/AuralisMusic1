@@ -48,3 +48,42 @@ function tarjetaSemanal(serie14, valor) {
 }
 
 /* ───────── Panel general ───────── */
+export const resumen = async (req, res) => {
+  try {
+    const ahora = Date.now();
+    const vivo = resumenEnVivo(ahora);
+    const [
+      usuariosTotal, aprobados, pendientes, cancionesAuralis, audiusDistintas, playlistsTotal,
+      sUsuarios, sArtistas, sCanciones, sPlays, sPlaylists, sSolicitudes,
+    ] = await Promise.all([
+      Usuario.countDocuments(),
+      Usuario.countDocuments({ rol: "cantante" }),
+      Solicitud.countDocuments({ estado: "pendiente" }),
+      Canciones.countDocuments(),
+      Reproduccion.distinct("clave", { fuente: "audius" }).then((l) => l.length),
+      Playlist.countDocuments(),
+      serieDiaria(Usuario, { dias: 14 }),
+      serieDiaria(Solicitud, { dias: 14, campo: "updatedAt", match: { estado: "aceptada" } }),
+      serieDiaria(Canciones, { dias: 14 }),
+      serieDiaria(Reproduccion, { dias: 14, campo: "fecha" }),
+      serieDiaria(Playlist, { dias: 14, porId: true }),
+      serieDiaria(Solicitud, { dias: 14 }),
+    ]);
+
+    const muestras = historialMuestras().slice(-30);
+    res.json({
+      enLinea: { valor: vivo.enLinea, serie: muestras.map((m) => m.enLinea), delta: null },
+      escuchando: { valor: vivo.escuchando, serie: muestras.map((m) => m.escuchando), delta: null },
+      usuarios: { ...tarjetaSemanal(sUsuarios, usuariosTotal), hoy: sUsuarios[13] },
+      artistas: { ...tarjetaSemanal(sArtistas, aprobados), aprobados, pendientes },
+      canciones: { ...tarjetaSemanal(sCanciones, cancionesAuralis + audiusDistintas), auralis: cancionesAuralis, audius: audiusDistintas },
+      reproduccionesHoy: { valor: sPlays[13], serie: sPlays.slice(7), delta: variacion(sPlays[13], sPlays[6]) },
+      playlists: tarjetaSemanal(sPlaylists, playlistsTotal),
+      solicitudesPendientes: tarjetaSemanal(sSolicitudes, pendientes),
+    });
+  } catch (e) {
+    console.error("Error en resumen de administración:", e);
+    res.status(500).json({ message: "Error al obtener el resumen" });
+  }
+};
+
