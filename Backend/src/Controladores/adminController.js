@@ -87,3 +87,31 @@ export const resumen = async (req, res) => {
   }
 };
 
+export const enVivo = (req, res) => {
+  const vivo = resumenEnVivo();
+  res.json({ ...vivo, serie: historialMuestras().slice(-30) });
+};
+
+export const actividad = async (req, res) => {
+  try {
+    const dias = [7, 30, 90].includes(Number(req.query.dias)) ? Number(req.query.dias) : 7;
+    const ahora = Date.now();
+    const desde = new Date(diaUTC(ahora).getTime() - (dias - 1) * DIA);
+    const [plays, activos] = await Promise.all([
+      serieDiaria(Reproduccion, { dias, campo: "fecha", ahora }),
+      Reproduccion.aggregate([
+        { $match: { fecha: { $gte: desde } } },
+        { $group: { _id: { d: { $dateToString: { format: "%Y-%m-%d", date: "$fecha" } }, u: "$usuario" } } },
+        { $group: { _id: "$_id.d", n: { $sum: 1 } } },
+      ]),
+    ]);
+    const mapa = new Map(activos.map((a) => [a._id, a.n]));
+    res.json(plays.map((reproducciones, i) => {
+      const fecha = clave(new Date(desde.getTime() + i * DIA));
+      return { fecha, reproducciones, usuariosActivos: mapa.get(fecha) || 0 };
+    }));
+  } catch (e) {
+    res.status(500).json({ message: "Error al obtener la actividad" });
+  }
+};
+
