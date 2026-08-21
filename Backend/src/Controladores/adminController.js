@@ -115,3 +115,47 @@ export const actividad = async (req, res) => {
   }
 };
 
+export const top = async (req, res) => {
+  try {
+    const desde = new Date(Date.now() - 7 * DIA);
+    const base = { $match: { fecha: { $gte: desde } } };
+    const [canciones, artistas, generos] = await Promise.all([
+      Reproduccion.aggregate([base,
+        { $group: { _id: { fuente: "$fuente", clave: "$clave" }, titulo: { $first: "$titulo" }, cantante: { $first: "$cantante" }, imagen: { $first: "$imagen" }, reproducciones: { $sum: 1 } } },
+        { $sort: { reproducciones: -1 } }, { $limit: 10 }]),
+      Reproduccion.aggregate([base, { $match: { cantante: { $ne: "" } } },
+        { $group: { _id: "$cantante", reproducciones: { $sum: 1 } } }, { $sort: { reproducciones: -1 } }, { $limit: 5 }]),
+      Reproduccion.aggregate([base, { $match: { genero: { $ne: "" } } },
+        { $group: { _id: "$genero", reproducciones: { $sum: 1 } } }, { $sort: { reproducciones: -1 } }, { $limit: 8 }]),
+    ]);
+    res.json({
+      canciones: canciones.map((c) => ({ clave: c._id.clave, fuente: c._id.fuente, titulo: c.titulo, cantante: c.cantante, imagen: c.imagen, reproducciones: c.reproducciones })),
+      artistas: artistas.map((a) => ({ nombre: a._id, reproducciones: a.reproducciones })),
+      generos: generos.map((g) => ({ nombre: g._id, reproducciones: g.reproducciones })),
+    });
+  } catch (e) {
+    res.status(500).json({ message: "Error al obtener los rankings" });
+  }
+};
+
+export const reciente = async (req, res) => {
+  try {
+    const [usuarios, canciones, solicitudes, reportes] = await Promise.all([
+      Usuario.find().sort({ createdAt: -1 }).limit(8).select("nombre createdAt"),
+      Canciones.find().sort({ _id: -1 }).limit(8).populate("cantante", "cantante").select("titulo album cantante createdAt"),
+      Solicitud.find().sort({ createdAt: -1 }).limit(8).select("nombre nombreArtistico createdAt"),
+      Reporte.find().sort({ createdAt: -1 }).limit(8).select("tipo objetivoNombre createdAt"),
+    ]);
+    const items = [
+      ...usuarios.map((u) => ({ tipo: "registro", actor: u.nombre, texto: "se registró", fecha: u.createdAt })),
+      ...canciones.map((c) => ({ tipo: "cancion", actor: c.cantante?.cantante || "Un artista", texto: `subió “${c.titulo || c.album || "una canción"}”`, fecha: c.createdAt || c._id.getTimestamp() })),
+      ...solicitudes.map((s) => ({ tipo: "solicitud", actor: s.nombreArtistico || s.nombre, texto: "pidió ser artista", fecha: s.createdAt })),
+      ...reportes.map((r) => ({ tipo: "reporte", actor: "Reporte", texto: `sobre ${r.tipo} “${r.objetivoNombre}”`, fecha: r.createdAt })),
+    ].filter((i) => i.fecha).sort((a, b) => new Date(b.fecha) - new Date(a.fecha)).slice(0, 15);
+    res.json(items);
+  } catch (e) {
+    res.status(500).json({ message: "Error al obtener la actividad reciente" });
+  }
+};
+
+/* ───────── Usuarios ───────── */
