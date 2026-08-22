@@ -159,3 +159,51 @@ export const reciente = async (req, res) => {
 };
 
 /* ───────── Usuarios ───────── */
+const ORDEN_USUARIOS = ["nombre", "email", "rol", "plan", "createdAt"];
+
+function paginacion(q, maximo = 100) {
+  const limite = Math.min(Math.max(parseInt(q.limit, 10) || 10, 1), maximo);
+  const pagina = Math.max(parseInt(q.page, 10) || 1, 1);
+  return { limite, pagina, saltar: (pagina - 1) * limite };
+}
+
+export const listarUsuarios = async (req, res) => {
+  try {
+    const { q, rol, plan, estado, desde, hasta, sort, dir } = req.query;
+    const filtro = {};
+    if (q) { const r = new RegExp(escapar(String(q).slice(0, 80)), "i"); filtro.$or = [{ nombre: r }, { email: r }]; }
+    if (ROLES.includes(rol)) filtro.rol = rol;
+    if (["free", "premium"].includes(plan)) filtro.plan = plan;
+    if (desde || hasta) {
+      filtro.createdAt = {};
+      if (desde && !isNaN(Date.parse(desde))) filtro.createdAt.$gte = new Date(desde);
+      if (hasta && !isNaN(Date.parse(hasta))) filtro.createdAt.$lte = new Date(new Date(hasta).getTime() + DIA - 1);
+      if (!Object.keys(filtro.createdAt).length) delete filtro.createdAt;
+    }
+    const conectados = idsEnLinea();
+    if (estado === "suspendido") filtro.suspendido = true;
+    if (estado === "en_linea") { filtro.suspendido = { $ne: true }; filtro._id = { $in: conectados }; }
+    if (estado === "desconectado") { filtro.suspendido = { $ne: true }; filtro._id = { $nin: conectados }; }
+
+    const { limite, pagina, saltar } = paginacion(req.query);
+    const campo = ORDEN_USUARIOS.includes(sort) ? sort : "createdAt";
+    const orden = { [campo]: dir === "asc" ? 1 : -1, _id: 1 };
+    const [items, total] = await Promise.all([
+      Usuario.find(filtro).collation({ locale: "es" }).sort(orden).skip(saltar).limit(limite).select("nombre email avatar rol plan suspendido suspendidoMotivo createdAt"),
+      Usuario.countDocuments(filtro),
+    ]);
+    const enLinea = new Set(conectados);
+    res.json({
+      items: items.map((u) => ({
+        _id: u._id, nombre: u.nombre, email: u.email, avatar: u.avatar, rol: u.rol, plan: u.plan, createdAt: u.createdAt,
+        suspendido: !!u.suspendido, suspendidoMotivo: u.suspendidoMotivo || "",
+        estado: u.suspendido ? "suspendido" : enLinea.has(String(u._id)) ? "en_linea" : "desconectado",
+      })),
+      total, pagina, paginas: Math.max(Math.ceil(total / limite), 1),
+    });
+  } catch (e) {
+    console.error("Error al listar usuarios:", e);
+    res.status(500).json({ message: "Error al listar los usuarios" });
+  }
+};
+
