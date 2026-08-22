@@ -207,3 +207,72 @@ export const listarUsuarios = async (req, res) => {
   }
 };
 
+async function cargarUsuarioObjetivo(req, res) {
+  if (!idValido(req.params.id)) { res.status(400).json({ message: "ID no válido" }); return null; }
+  const u = await Usuario.findById(req.params.id);
+  if (!u) { res.status(404).json({ message: "Usuario no encontrado" }); return null; }
+  return u;
+}
+
+export const cambiarRol = async (req, res) => {
+  try {
+    const u = await cargarUsuarioObjetivo(req, res); if (!u) return;
+    const { rol } = req.body || {};
+    if (!ROLES.includes(rol)) return res.status(400).json({ message: "Rol no válido" });
+    if (String(u._id) === String(req.usuario.id)) return res.status(400).json({ message: "No puedes cambiar tu propio rol" });
+    if (u.rol === rol) return res.json({ message: "Sin cambios", usuario: { _id: u._id, rol: u.rol } });
+    u.rol = rol;
+    await u.save();
+    if (rol === "cantante") {
+      const existente = await Cantante.findOne({ cantante: u.nombre });
+      if (!existente) await new Cantante({ cantante: u.nombre, canciones: [], avatar: u.avatar || null, usuario: u._id }).save();
+      else if (!existente.usuario) { existente.usuario = u._id; await existente.save(); }
+    }
+    await notificar(u._id, { tipo: "sistema", actor: "Auralis", texto: `cambió tu rol a ${rol === "cantante" ? "Artista" : rol === "administrador" ? "Administrador" : "Oyente"}` });
+    res.json({ message: "Rol actualizado", usuario: { _id: u._id, rol: u.rol } });
+  } catch (e) { res.status(500).json({ message: "Error al cambiar el rol" }); }
+};
+
+export const cambiarPlan = async (req, res) => {
+  try {
+    const u = await cargarUsuarioObjetivo(req, res); if (!u) return;
+    const { plan } = req.body || {};
+    if (!["free", "premium"].includes(plan)) return res.status(400).json({ message: "Plan no válido" });
+    u.plan = plan; await u.save();
+    await notificar(u._id, { tipo: "plan", actor: "Auralis", texto: `cambió tu plan a ${plan === "premium" ? "Premium" : "Free"}` });
+    res.json({ message: "Plan actualizado", usuario: { _id: u._id, plan: u.plan } });
+  } catch (e) { res.status(500).json({ message: "Error al cambiar el plan" }); }
+};
+
+/** Suspende a un usuario: bloquea el login y los tokens que ya tenía. */
+export async function suspenderUsuarioPorId(id, motivo, quienId) {
+  const u = await Usuario.findById(id);
+  if (!u) return { codigo: 404, message: "Usuario no encontrado" };
+  if (String(u._id) === String(quienId)) return { codigo: 400, message: "No puedes suspenderte a ti mismo" };
+  if (u.rol === "administrador") return { codigo: 400, message: "No se puede suspender a un administrador" };
+  u.suspendido = true; u.suspendidoMotivo = String(motivo || "").trim().slice(0, 200);
+  await u.save();
+  marcarSuspendido(u._id); desconectar(u._id);
+  return { codigo: 200, usuario: u };
+}
+
+export const suspender = async (req, res) => {
+  try {
+    if (!idValido(req.params.id)) return res.status(400).json({ message: "ID no válido" });
+    const r = await suspenderUsuarioPorId(req.params.id, req.body?.motivo, req.usuario.id);
+    if (r.codigo !== 200) return res.status(r.codigo).json({ message: r.message });
+    res.json({ message: "Usuario suspendido", usuario: { _id: r.usuario._id, suspendido: true } });
+  } catch (e) { res.status(500).json({ message: "Error al suspender al usuario" }); }
+};
+
+export const reactivar = async (req, res) => {
+  try {
+    const u = await cargarUsuarioObjetivo(req, res); if (!u) return;
+    u.suspendido = false; u.suspendidoMotivo = ""; await u.save();
+    quitarSuspension(u._id);
+    await notificar(u._id, { tipo: "sistema", actor: "Auralis", texto: "reactivó tu cuenta", detalle: "Ya puedes volver a usar Auralis." });
+    res.json({ message: "Usuario reactivado", usuario: { _id: u._id, suspendido: false } });
+  } catch (e) { res.status(500).json({ message: "Error al reactivar al usuario" }); }
+};
+
+/* ───────── Canciones ───────── */
