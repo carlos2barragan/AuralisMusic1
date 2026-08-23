@@ -276,3 +276,77 @@ export const reactivar = async (req, res) => {
 };
 
 /* ───────── Canciones ───────── */
+const ORDEN_CANCIONES = ["titulo", "genero", "plays", "estado", "createdAt"];
+
+export const listarCanciones = async (req, res) => {
+  try {
+    const { q, estado, sort, dir } = req.query;
+    const filtro = {};
+    if (["publicada", "revision", "oculta"].includes(estado)) filtro.estado = estado;
+    if (q) {
+      const r = new RegExp(escapar(String(q).slice(0, 80)), "i");
+      const artistas = await Cantante.find({ cantante: r }).select("_id");
+      filtro.$or = [{ titulo: r }, { album: r }, { genero: r }, { cantante: { $in: artistas.map((a) => a._id) } }];
+    }
+    const { limite, pagina, saltar } = paginacion(req.query);
+    const campo = ORDEN_CANCIONES.includes(sort) ? sort : "createdAt";
+    const [items, total] = await Promise.all([
+      Canciones.find(filtro).collation({ locale: "es" }).sort({ [campo]: dir === "asc" ? 1 : -1, _id: 1 }).skip(saltar).limit(limite).populate("cantante", "cantante"),
+      Canciones.countDocuments(filtro),
+    ]);
+    res.json({
+      items: items.map((c) => ({
+        // Las canciones antiguas pueden no tener título ni fecha: se usa el álbum y la fecha implícita del ID.
+        _id: c._id, titulo: c.titulo || c.album || "Sin título", album: c.album || "", genero: c.genero || "", imagen: c.imagen || "", fileUrl: c.fileUrl,
+        plays: c.plays || 0, estado: c.estado || "publicada", createdAt: c.createdAt || c._id.getTimestamp(),
+        cantante: c.cantante ? { _id: c.cantante._id, cantante: c.cantante.cantante } : null,
+      })),
+      total, pagina, paginas: Math.max(Math.ceil(total / limite), 1),
+    });
+  } catch (e) {
+    console.error("Error al listar canciones:", e);
+    res.status(500).json({ message: "Error al listar las canciones" });
+  }
+};
+
+export const editarCancion = async (req, res) => {
+  try {
+    if (!idValido(req.params.id)) return res.status(400).json({ message: "ID no válido" });
+    const c = await Canciones.findById(req.params.id);
+    if (!c) return res.status(404).json({ message: "Canción no encontrada" });
+    const { titulo, album, genero, estado } = req.body || {};
+    if (titulo !== undefined) { if (!String(titulo).trim()) return res.status(400).json({ message: "El título no puede estar vacío" }); c.titulo = String(titulo).trim().slice(0, 150); }
+    if (album !== undefined) c.album = String(album).trim().slice(0, 150);
+    if (genero !== undefined) c.genero = String(genero).trim().slice(0, 60);
+    const estadoAnterior = c.estado || "publicada";
+    if (estado !== undefined) {
+      if (!["publicada", "revision", "oculta"].includes(estado)) return res.status(400).json({ message: "Estado no válido" });
+      c.estado = estado;
+    }
+    await c.save();
+    if (estado === "publicada" && estadoAnterior !== "publicada") {
+      const cantante = await Cantante.findById(c.cantante);
+      const dueno = await usuarioDeCantante(cantante);
+      if (dueno) await notificar(dueno._id, {
+        tipo: "cancion_publicada", actor: "Auralis", texto: `publicó tu canción “${c.titulo}”`, imagen: c.imagen || "",
+        datos: { cancionId: String(c._id), cantanteId: String(c.cantante) },
+      });
+    }
+    res.json({ message: "Canción actualizada", cancion: c });
+  } catch (e) { res.status(500).json({ message: "Error al actualizar la canción" }); }
+};
+
+export const eliminarCancion = async (req, res) => {
+  try {
+    if (!idValido(req.params.id)) return res.status(400).json({ message: "ID no válido" });
+    const c = await Canciones.findByIdAndDelete(req.params.id);
+    if (!c) return res.status(404).json({ message: "Canción no encontrada" });
+    await Promise.all([
+      Cantante.updateMany({ canciones: c._id }, { $pull: { canciones: c._id } }),
+      Playlist.updateMany({ canciones: c._id }, { $pull: { canciones: c._id } }),
+    ]);
+    res.json({ message: "Canción eliminada" });
+  } catch (e) { res.status(500).json({ message: "Error al eliminar la canción" }); }
+};
+
+/* ───────── Reportes ───────── */
