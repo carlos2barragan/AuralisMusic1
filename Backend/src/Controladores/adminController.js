@@ -350,3 +350,52 @@ export const eliminarCancion = async (req, res) => {
 };
 
 /* ───────── Reportes ───────── */
+export const listarReportes = async (req, res) => {
+  try {
+    const filtro = ["pendiente", "descartado", "resuelto"].includes(req.query.estado) ? { estado: req.query.estado } : {};
+    const items = await Reporte.find(filtro).sort({ createdAt: -1 }).limit(200).populate("reportadoPor", "nombre");
+    res.json(items);
+  } catch (e) { res.status(500).json({ message: "Error al listar los reportes" }); }
+};
+
+export const resolverReporte = async (req, res) => {
+  try {
+    if (!idValido(req.params.id)) return res.status(400).json({ message: "ID no válido" });
+    const r = await Reporte.findById(req.params.id);
+    if (!r) return res.status(404).json({ message: "Reporte no encontrado" });
+    if (r.estado !== "pendiente") return res.status(409).json({ message: "Este reporte ya fue resuelto" });
+    const { accion } = req.body || {};
+
+    if (accion === "descartar") {
+      r.estado = "descartado";
+    } else if (accion === "ocultar") {
+      if (r.tipo !== "cancion") return res.status(400).json({ message: "Solo se pueden ocultar canciones" });
+      const c = await Canciones.findByIdAndUpdate(r.objetivoId, { estado: "oculta" });
+      if (!c) return res.status(404).json({ message: "La canción ya no existe" });
+      r.estado = "resuelto";
+    } else if (accion === "suspender") {
+      let usuarioId = null;
+      if (r.tipo === "perfil") usuarioId = r.objetivoId;
+      if (r.tipo === "playlist") usuarioId = (await Playlist.findById(r.objetivoId).select("creadoPor"))?.creadoPor;
+      if (r.tipo === "cancion") {
+        const c = await Canciones.findById(r.objetivoId).select("cantante");
+        const cantante = c && await Cantante.findById(c.cantante);
+          usuarioId = (await usuarioDeCantante(cantante))?._id;
+      }
+      if (!usuarioId) return res.status(404).json({ message: "No encontramos al usuario de ese contenido" });
+      const s = await suspenderUsuarioPorId(usuarioId, `Reporte: ${r.motivo}`, req.usuario.id);
+      if (s.codigo !== 200) return res.status(s.codigo).json({ message: s.message });
+      r.estado = "resuelto";
+    } else {
+      return res.status(400).json({ message: "Acción no válida" });
+    }
+    r.accion = accion; r.resueltoPor = req.usuario.id;
+    await r.save();
+    res.json(r);
+  } catch (e) {
+    console.error("Error al resolver reporte:", e);
+    res.status(500).json({ message: "Error al resolver el reporte" });
+  }
+};
+
+/* ───────── Géneros ───────── */
