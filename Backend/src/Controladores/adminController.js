@@ -399,3 +399,54 @@ export const resolverReporte = async (req, res) => {
 };
 
 /* ───────── Géneros ───────── */
+const limpiarNombre = (v) => String(v ?? "").trim().replace(/\s+/g, " ").slice(0, 40);
+const exacto = (n) => new RegExp(`^${escapar(n)}$`, "i");
+
+export const listarGeneros = async (req, res) => {
+  try {
+    const [registrados, usados] = await Promise.all([
+      Genero.find().select("nombre"),
+      Canciones.aggregate([{ $match: { genero: { $nin: [null, ""] } } }, { $group: { _id: { $toLower: { $trim: { input: "$genero" } } }, n: { $sum: 1 }, nombre: { $first: "$genero" } } }]),
+    ]);
+    const mapa = new Map();
+    usados.forEach((u) => mapa.set(u._id, { nombre: u.nombre.trim(), canciones: u.n, registrado: false }));
+    registrados.forEach((g) => {
+      const k = g.nombre.toLowerCase();
+      mapa.set(k, { nombre: g.nombre, canciones: mapa.get(k)?.canciones || 0, registrado: true });
+    });
+    res.json([...mapa.values()].sort((a, b) => b.canciones - a.canciones || a.nombre.localeCompare(b.nombre, "es")));
+  } catch (e) { res.status(500).json({ message: "Error al listar los géneros" }); }
+};
+
+export const crearGenero = async (req, res) => {
+  try {
+    const nombre = limpiarNombre(req.body?.nombre);
+    if (!nombre) return res.status(400).json({ message: "Escribe el nombre del género" });
+    if (await Genero.findOne({ nombre: exacto(nombre) })) return res.status(409).json({ message: "Ese género ya existe" });
+    const g = await Genero.create({ nombre });
+    res.status(201).json(g);
+  } catch (e) { res.status(500).json({ message: "Error al crear el género" }); }
+};
+
+export const renombrarGenero = async (req, res) => {
+  try {
+    const actual = limpiarNombre(req.query.nombre);
+    const nuevo = limpiarNombre(req.body?.nombre);
+    if (!actual || !nuevo) return res.status(400).json({ message: "Indica el género y el nuevo nombre" });
+    const choque = nuevo.toLowerCase() !== actual.toLowerCase() && await Genero.findOne({ nombre: exacto(nuevo) });
+    if (choque) return res.status(409).json({ message: "Ya existe un género con ese nombre" });
+    await Genero.findOneAndUpdate({ nombre: exacto(actual) }, { nombre: nuevo }, { upsert: true });
+    const r = await Canciones.updateMany({ genero: exacto(actual) }, { genero: nuevo });
+    res.json({ message: "Género actualizado", canciones: r.modifiedCount ?? 0 });
+  } catch (e) { res.status(500).json({ message: "Error al editar el género" }); }
+};
+
+export const borrarGenero = async (req, res) => {
+  try {
+    const nombre = limpiarNombre(req.query.nombre);
+    if (!nombre) return res.status(400).json({ message: "Indica el género" });
+    await Genero.deleteOne({ nombre: exacto(nombre) });
+    const r = await Canciones.updateMany({ genero: exacto(nombre) }, { genero: "" });
+    res.json({ message: "Género eliminado", canciones: r.modifiedCount ?? 0 });
+  } catch (e) { res.status(500).json({ message: "Error al borrar el género" }); }
+};
