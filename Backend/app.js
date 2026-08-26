@@ -15,6 +15,12 @@ import uploadRoutes from "./src/rutas/uploads.js";
 import spotifyrutas from "./src/rutas/spotifyrutas.js";
 import solicitudesrutas from "./src/rutas/solicitudesrutas.js";
 
+import notificacionesrutas from "./src/rutas/notificacionesrutas.js";
+import socialrutas from "./src/rutas/socialrutas.js";
+import adminrutas from "./src/rutas/adminrutas.js";
+import Usuario from "./src/Modelos/usuariosModelos.js";
+import { cargarSuspendidos } from "./src/servicios/suspendidos.js";
+import { tomarMuestra } from "./src/servicios/presencia.js";
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
 
