@@ -24,7 +24,10 @@ import { tomarMuestra } from "./src/servicios/presencia.js";
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
 
-connectDB().catch((err) => {
+connectDB().then(async () => {
+  // Los tokens de cuentas suspendidas se rechazan sin consultar la base en cada petición.
+  cargarSuspendidos((await Usuario.find({ suspendido: true }).select("_id")).map((u) => u._id));
+}).catch((err) => {
   console.error("Error en la conexión a la base de datos:", err);
   process.exit(1);
 });
