@@ -71,6 +71,9 @@ app.use("/Api", uploadRoutes);
 app.use("/Api", spotifyrutas);
 app.use("/Api", solicitudesrutas);
 
+app.use("/Api", notificacionesrutas);
+app.use("/Api", socialrutas);
+app.use("/Api", adminrutas);
 app.use((req, res, next) => {
   res.status(404).json({ error: "Ruta no encontrada" });
 });
