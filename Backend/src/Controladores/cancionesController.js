@@ -4,6 +4,9 @@ import Canciones from "../Modelos/cancionesModelos.js";
 import path from "path";
 
 
+import { notificarSeguidores } from "../servicios/notificaciones.js";
+// Las canciones ocultas o en revisión no aparecen en los listados públicos.
+export const VISIBLE = { estado: { $nin: ["oculta", "revision"] } };
 const buscarOCrearCantante = async (cantanteNombre) => {
   try {
     if (!cantanteNombre || typeof cantanteNombre !== "string") {
