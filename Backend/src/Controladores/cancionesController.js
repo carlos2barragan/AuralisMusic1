@@ -65,6 +65,12 @@ export const Crear = async (req, res) => {
 
     await nuevaCancion.save();
 
+    // Avisamos a quienes siguen al artista (si tienen activados los lanzamientos).
+    await notificarSeguidores(cantanteEncontrado._id, {
+      tipo: "lanzamiento", actor: cantanteEncontrado.cantante, texto: "lanzó una canción nueva",
+      detalle: titulo, imagen: imageUrl || "",
+      datos: { cancionId: String(nuevaCancion._id), cantanteId: String(cantanteEncontrado._id) },
+    });
     res.status(201).json({ message: "✅ Canción guardada con éxito", cancion: nuevaCancion });
   } catch (error) {
     console.error("❌ Error al guardar la canción:", error.message);
