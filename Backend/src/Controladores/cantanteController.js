@@ -43,6 +43,7 @@ export const obtenerCantante = async (req, res) => {
 
     const cantante = await Cantante.findById(id).populate({
       path: 'canciones',
+      match: { estado: { $nin: ['oculta', 'revision'] } },
       options: { sort: { plays: -1 } }
     });
 
