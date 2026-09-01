@@ -2,6 +2,7 @@ import PlayList from "../Modelos/playlistModelos.js";
 import Canciones from "../Modelos/cancionesModelos.js";
 import Usuario from "../Modelos/usuariosModelos.js";
 import mongoose from 'mongoose';
+import { notificarDuenoDeCantante } from '../servicios/notificaciones.js';
 const { ObjectId } = mongoose.Types;
 
 export const crear = async (req, res) => {
