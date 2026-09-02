@@ -86,6 +86,18 @@ export const crear = async (req, res) => {
         playlist.canciones.push(...canciones);
         await playlist.save();
 
+        // Avisamos a los artistas dueños de las canciones agregadas (una vez por canción).
+        try {
+          const quien = await Usuario.findById(playlist.creadoPor).select("nombre");
+          const docs = await Canciones.find({ _id: { $in: canciones.filter((c) => ObjectId.isValid(c)) } }).select("titulo album cantante imagen");
+          for (const c of docs) {
+            await notificarDuenoDeCantante(c.cantante, {
+              tipo: "playlist_add", actor: quien?.nombre || "Alguien", texto: `agregó tu canción “${c.titulo || c.album}” a su playlist`,
+              detalle: playlist.nombre || "", imagen: c.imagen || "",
+              datos: { playlistId: String(playlist._id), cancionId: String(c._id), usuarioId: String(playlist.creadoPor) },
+            }, playlist.creadoPor);
+          }
+        } catch (e) { console.error("No se pudo avisar al artista:", e.message); }
         res.json({ mensaje: "✅ Canción(es) agregada(s) a la playlist", playlist });
     } catch (error) {
         console.error("❌ Error al agregar canción:", error);
