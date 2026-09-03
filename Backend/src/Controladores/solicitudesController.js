@@ -3,6 +3,20 @@ import Solicitud from "../Modelos/solicitudModelos.js";
 import Usuario from "../Modelos/usuariosModelos.js";
 import Cantante from "../Modelos/cantanteModelos.js";
 
+import { notificar, notificarAdmins } from "../servicios/notificaciones.js";
+const texto = (v, max) => String(v ?? "").trim().slice(0, max);
+const urlValida = (u) => { try { return ["http:", "https:"].includes(new URL(u).protocol); } catch { return false; } };
+const limpiarExtras = (b = {}) => ({
+  nombreArtistico: texto(b.nombreArtistico, 80),
+  genero: texto(b.genero, 60),
+  enlaces: (Array.isArray(b.enlaces) ? b.enlaces : []).map((e) => texto(e, 300)).filter(urlValida).slice(0, 5),
+  muestraUrl: urlValida(b.muestraUrl) ? texto(b.muestraUrl, 400) : "",
+});
+const avisarAdmins = (solicitud, usuario) => notificarAdmins({
+  tipo: "solicitud_artista", actor: solicitud.nombreArtistico || usuario.nombre, texto: "pidió ser artista en Auralis",
+  detalle: solicitud.genero ? `Género: ${solicitud.genero}` : "", imagen: usuario.avatar || "",
+  datos: { solicitudId: String(solicitud._id), usuarioId: String(usuario._id) },
+});
 // Usuario: enviar solicitud para ser artista
 export const crearSolicitud = async (req, res) => {
   try {
