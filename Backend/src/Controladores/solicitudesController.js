@@ -42,7 +42,9 @@ export const crearSolicitud = async (req, res) => {
       // Si fue rechazada, permitir reenviar
       existente.estado = "pendiente";
       existente.mensaje = mensaje || "";
+      Object.assign(existente, limpiarExtras(req.body), { motivoRechazo: "" });
       await existente.save();
+      await avisarAdmins(existente, usuario);
       return res.status(200).json({ message: "Solicitud reenviada", solicitud: existente });
     }
 
