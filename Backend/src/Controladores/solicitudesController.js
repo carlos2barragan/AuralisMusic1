@@ -53,8 +53,10 @@ export const crearSolicitud = async (req, res) => {
       nombre: usuario.nombre,
       email: usuario.email,
       mensaje: mensaje || "",
+      ...limpiarExtras(req.body),
     });
     await solicitud.save();
+    await avisarAdmins(solicitud, usuario);
     res.status(201).json({ message: "Solicitud enviada correctamente", solicitud });
   } catch (error) {
     console.error("Error al crear solicitud:", error);
