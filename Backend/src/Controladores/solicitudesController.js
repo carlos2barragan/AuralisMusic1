@@ -101,6 +101,7 @@ export const aceptarSolicitud = async (req, res) => {
     const solicitud = await Solicitud.findById(id).populate("userId");
     if (!solicitud) return res.status(404).json({ message: "Solicitud no encontrada" });
 
+    if (solicitud.estado !== "pendiente") return res.status(409).json({ message: `La solicitud ya está ${solicitud.estado}`, estado: solicitud.estado });
     const usuario = solicitud.userId;
     usuario.rol = "cantante";
     await usuario.save();
