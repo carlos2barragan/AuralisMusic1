@@ -108,11 +108,15 @@ export const aceptarSolicitud = async (req, res) => {
 
     let cantante = await Cantante.findOne({ cantante: usuario.nombre });
     if (!cantante) {
-      cantante = new Cantante({ cantante: usuario.nombre, canciones: [], avatar: usuario.avatar || null });
+      cantante = new Cantante({ cantante: usuario.nombre, canciones: [], avatar: usuario.avatar || null, usuario: usuario._id });
+      await cantante.save();
+    } else if (!cantante.usuario) {
+      cantante.usuario = usuario._id;
       await cantante.save();
     }
 
     solicitud.estado = "aceptada";
+    solicitud.motivoRechazo = "";
     await solicitud.save();
 
     res.json({ message: "Solicitud aceptada. El usuario ahora es artista.", cantante });
