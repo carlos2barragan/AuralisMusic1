@@ -119,6 +119,10 @@ export const aceptarSolicitud = async (req, res) => {
     solicitud.motivoRechazo = "";
     await solicitud.save();
 
+    await notificar(usuario._id, {
+      tipo: "solicitud_resuelta", actor: "Auralis", texto: "aprobó tu solicitud: ya eres artista",
+      detalle: "Ya puedes subir tus canciones.", datos: { aprobada: true },
+    });
     res.json({ message: "Solicitud aceptada. El usuario ahora es artista.", cantante });
   } catch (error) {
     console.error("Error al aceptar solicitud:", error);
