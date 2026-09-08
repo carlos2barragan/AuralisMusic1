@@ -145,6 +145,10 @@ export const rechazarSolicitud = async (req, res) => {
     solicitud.motivoRechazo = texto(req.body?.motivo, 300);
     await solicitud.save();
 
+    await notificar(solicitud.userId, {
+      tipo: "solicitud_resuelta", actor: "Auralis", texto: "no pudo aprobar tu solicitud de artista",
+      detalle: solicitud.motivoRechazo || "Puedes volver a enviarla cuando quieras.", datos: { aprobada: false },
+    });
     res.json({ message: "Solicitud rechazada" });
   } catch (error) {
     res.status(500).json({ message: "Error al rechazar la solicitud" });
