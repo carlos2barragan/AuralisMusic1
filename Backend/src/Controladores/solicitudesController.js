@@ -140,7 +140,9 @@ export const rechazarSolicitud = async (req, res) => {
     const solicitud = await Solicitud.findById(id);
     if (!solicitud) return res.status(404).json({ message: "Solicitud no encontrada" });
 
+    if (solicitud.estado !== "pendiente") return res.status(409).json({ message: `La solicitud ya está ${solicitud.estado}`, estado: solicitud.estado });
     solicitud.estado = "rechazada";
+    solicitud.motivoRechazo = texto(req.body?.motivo, 300);
     await solicitud.save();
 
     res.json({ message: "Solicitud rechazada" });
