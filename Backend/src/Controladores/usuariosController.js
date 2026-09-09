@@ -4,6 +4,9 @@ import bcrypt from "bcrypt";
 import mongoose from "mongoose";
 import Cantante from "../Modelos/cantanteModelos.js";
 
+import { notificar } from "../servicios/notificaciones.js";
+import { registrarReproduccion } from "../servicios/reproducciones.js";
+import { marcarSuspendido, quitarSuspension } from "../servicios/suspendidos.js";
  const Registro = async (req, res) => {
   try {
     const { nombre, email, password } = req.body;
@@ -21,6 +24,10 @@ import Cantante from "../Modelos/cantanteModelos.js";
     const NuevoUsuario = new Usuario({ nombre, email, password: hashedPassword, rol: "usuario" });
     await NuevoUsuario.save();
 
+    await notificar(NuevoUsuario._id, {
+      tipo: "sistema", actor: "Auralis", texto: "te da la bienvenida",
+      detalle: "Estás en el plan Free. Explora música completa de Audius y crea tus playlists.",
+    });
     res.status(201).json({ message: "Usuario Registrado", usuario: { id: NuevoUsuario._id, nombre, email, rol: NuevoUsuario.rol } });
   } catch (error) {
     console.error("❌ Error al registrar usuario:", error);
