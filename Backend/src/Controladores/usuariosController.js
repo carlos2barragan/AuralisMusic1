@@ -47,6 +47,9 @@ import { marcarSuspendido, quitarSuspension } from "../servicios/suspendidos.js"
     const isMatch = await bcrypt.compare(password, usuario.password);
     if (!isMatch) return res.status(401).json({ message: "Credenciales incorrectas." });
 
+    if (usuario.suspendido) {
+      return res.status(403).json({ message: "Tu cuenta está suspendida. Contacta con soporte.", suspendida: true });
+    }
     const token = jwt.sign({ id: usuario._id, rol: usuario.rol }, process.env.JWT_SECRET, { expiresIn: "1h" });
     res.status(200).json({
       message: "Inicio de sesión exitoso.",
