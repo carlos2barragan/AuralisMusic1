@@ -123,12 +123,18 @@ const actualizarUsuario = async (req, res) => {
     if (!mongoose.Types.ObjectId.isValid(id)) return res.status(400).json({ error: "ID no válido" });
     const user = await Usuario.findById(id);
     if (!user) return res.status(404).json({ error: "Usuario no encontrado" });
+    const rolAnterior = user.rol;
     user.rol = role;
     await user.save();
+    if (rolAnterior !== role) {
+      await notificar(user._id, {
+        tipo: "sistema", actor: "Auralis", texto: `cambió tu rol a ${role === "cantante" ? "Artista" : role === "administrador" ? "Administrador" : "Oyente"}`,
+      });
+    }
     if (role === "cantante") {
       let cantanteExistente = await Cantante.findOne({ cantante: user.nombre });
       if (!cantanteExistente) {
-        const nuevoCantante = new Cantante({ cantante: user.nombre, canciones: [], avatar: user.avatar || null });
+        const nuevoCantante = new Cantante({ cantante: user.nombre, canciones: [], avatar: user.avatar || null, usuario: user._id });
         await nuevoCantante.save();
       }
     }
