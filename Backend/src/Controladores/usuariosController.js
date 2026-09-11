@@ -192,13 +192,15 @@ const obtenerStats = async (req, res) => {
 const registrarPlay = async (req, res) => {
   try {
     const { id } = req.params;
-    const { cancionId, titulo, cantante, genero } = req.body;
+    const { cancionId, titulo, cantante, genero, imagen, fuente } = req.body;
     if (!mongoose.Types.ObjectId.isValid(id)) return res.status(400).json({ message: "ID no válido" });
 
     await Usuario.findByIdAndUpdate(id, {
       $push: { historial: { $each: [{ cancion: cancionId, titulo, cantante, genero, fecha: new Date() }], $slice: -500 } }
     });
 
+    // Las estadísticas se registran en segundo plano: no hacen esperar al reproductor.
+    registrarReproduccion(req.usuario?.id || id, { cancionId, titulo, cantante, genero, imagen, fuente });
     res.status(200).json({ message: "Reproducción registrada" });
   } catch (error) {
     res.status(500).json({ message: "Error al registrar reproducción" });
