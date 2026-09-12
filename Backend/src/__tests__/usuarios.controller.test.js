@@ -10,6 +10,12 @@ jest.unstable_mockModule("../Modelos/usuariosModelos.js", () => ({
     findByIdAndDelete: jest.fn(),
   },
 }));
+jest.unstable_mockModule("../servicios/notificaciones.js", () => ({
+  notificar: jest.fn().mockResolvedValue(null),
+}));
+jest.unstable_mockModule("../servicios/reproducciones.js", () => ({
+  registrarReproduccion: jest.fn().mockResolvedValue(undefined),
+}));
 
 jest.unstable_mockModule("../Modelos/cantanteModelos.js", () => ({
   default: {
