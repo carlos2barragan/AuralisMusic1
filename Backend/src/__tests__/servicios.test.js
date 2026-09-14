@@ -51,3 +51,21 @@ describe("soloAdmin (verifica el rol contra la base, no solo contra el token)", 
   });
 });
 
+describe("tokenValido y cuentas suspendidas", () => {
+  it("rechaza con 403 un token válido de una cuenta suspendida", async () => {
+    const jwt = (await import("jsonwebtoken")).default;
+    process.env.JWT_SECRET = "secreto-de-prueba";
+    const token = jwt.sign({ id: "abc123", rol: "usuario" }, process.env.JWT_SECRET);
+    const req = { header: () => `Bearer ${token}` };
+    marcarSuspendido("abc123");
+    const res = respuesta(); const next = jest.fn();
+    tokenValido(req, res, next);
+    expect(res.status).toHaveBeenCalledWith(403);
+    expect(next).not.toHaveBeenCalled();
+    quitarSuspension("abc123");
+    expect(estaSuspendido("abc123")).toBe(false);
+    tokenValido(req, respuesta(), next);
+    expect(next).toHaveBeenCalled();
+  });
+});
+
