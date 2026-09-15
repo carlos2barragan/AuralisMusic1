@@ -69,3 +69,21 @@ describe("tokenValido y cuentas suspendidas", () => {
   });
 });
 
+describe("preferencias de notificaciones", () => {
+  it("cada tipo pertenece a una categoría y las categorías se pueden listar", () => {
+    expect(CATEGORIA_DE_TIPO.lanzamiento).toBe("lanzamientos");
+    expect(TIPOS_DE_CATEGORIA("misCanciones").sort()).toEqual(["cancion_publicada", "logro", "playlist_add"]);
+  });
+
+  it("acepta todo por defecto y respeta el interruptor general y el de cada tipo", () => {
+    expect(aceptaTipo({ config: {} }, "lanzamiento")).toBe(true);
+    expect(aceptaTipo({ config: { notificaciones: false } }, "lanzamiento")).toBe(false);
+    expect(aceptaTipo({ config: { notifTipos: { lanzamientos: false } } }, "lanzamiento")).toBe(false);
+    expect(aceptaTipo({ config: { notifTipos: { lanzamientos: false } } }, "logro")).toBe(true);
+  });
+
+  it("los avisos de administración llegan siempre", () => {
+    expect(aceptaTipo({ config: { notificaciones: false } }, "solicitud_artista")).toBe(true);
+  });
+});
+
