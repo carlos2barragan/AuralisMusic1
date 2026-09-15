@@ -87,3 +87,33 @@ describe("preferencias de notificaciones", () => {
   });
 });
 
+describe("presencia", () => {
+  beforeEach(() => presencia.reiniciarPresencia());
+
+  it("cuenta como en línea solo a quien envió latido en los últimos 45 s", () => {
+    presencia.latido("a", {}, 1_000);
+    presencia.latido("b", {}, 40_000);
+    expect(presencia.resumenEnVivo(50_000).enLinea).toBe(1);
+    expect(presencia.idsEnLinea(50_000)).toEqual(["b"]);
+  });
+
+  it("agrupa los oyentes por canción y ordena por número de oyentes", () => {
+    const c1 = { id: "1", titulo: "Uno", cantante: "X" };
+    const c2 = { id: "2", titulo: "Dos", cantante: "Y" };
+    presencia.latido("a", { escuchando: true, cancion: c1 }, 1000);
+    presencia.latido("b", { escuchando: true, cancion: c1 }, 1000);
+    presencia.latido("c", { escuchando: true, cancion: c2 }, 1000);
+    presencia.latido("d", { escuchando: false, cancion: c2 }, 1000);
+    const r = presencia.resumenEnVivo(2000);
+    expect(r.enLinea).toBe(4);
+    expect(r.escuchando).toBe(3);
+    expect(r.sonando.map((s) => [s.titulo, s.oyentes])).toEqual([["Uno", 2], ["Dos", 1]]);
+  });
+
+  it("desconectar quita al usuario al instante", () => {
+    presencia.latido("a", {}, 1000);
+    presencia.desconectar("a");
+    expect(presencia.resumenEnVivo(1500).enLinea).toBe(0);
+  });
+});
+
