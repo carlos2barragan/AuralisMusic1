@@ -117,3 +117,11 @@ describe("presencia", () => {
   });
 });
 
+describe("métricas del panel", () => {
+  it("variacion calcula el cambio porcentual y devuelve null sin base", () => {
+    expect(variacion(15, 10)).toBe(50);
+    expect(variacion(5, 10)).toBe(-50);
+    expect(variacion(3, 0)).toBeNull();
+  });
+  it("suma suma", () => expect(suma([1, 2, 3])).toBe(6));
+});
