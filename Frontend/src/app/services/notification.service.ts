@@ -54,3 +54,53 @@ export class NotificationService implements OnDestroy {
     this.cargandoS.next(true);
   }
 
+  cargar(): Observable<Notificacion[]> {
+    return this.http.get<{ items: Notificacion[] }>(this.api, { headers: this.headers() }).pipe(
+      tap(r => this.recibir(r.items)),
+      switchMap(r => of(r.items)),
+      catchError(() => { this.cargandoS.next(false); return of([] as Notificacion[]); }),
+    );
+  }
+
+  private recibir(items: Notificacion[]): void {
+    if (!this.primeraCarga) {
+      items.filter(n => !this.conocidas.has(n._id) && !n.leida).reverse().forEach(n => this.nuevaS.next(n));
+    }
+    items.forEach(n => this.conocidas.add(n._id));
+    this.primeraCarga = false;
+    this.itemsS.next(items);
+    this.cargandoS.next(false);
+  }
+
+  /** Cambia el estado en pantalla al instante y lo confirma con el servidor (si falla, se revierte). */
+  marcarLeida(n: Notificacion): void {
+    if (n.leida) return;
+    this.reemplazar(n._id, { leida: true });
+    this.http.patch(`${this.api}/${n._id}/leida`, {}, { headers: this.headers() }).pipe(
+      catchError(() => { this.reemplazar(n._id, { leida: false }); return of(null); }),
+    ).subscribe();
+  }
+
+  marcarTodas(): void {
+    const antes = this.itemsS.value;
+    if (!antes.some(n => !n.leida)) return;
+    this.itemsS.next(antes.map(n => ({ ...n, leida: true })));
+    this.http.patch(`${this.api}/leer-todas`, {}, { headers: this.headers() }).pipe(
+      catchError(() => { this.itemsS.next(antes); return of(null); }),
+    ).subscribe();
+  }
+
+  eliminar(n: Notificacion): void {
+    const antes = this.itemsS.value;
+    this.itemsS.next(antes.filter(x => x._id !== n._id));
+    this.http.delete(`${this.api}/${n._id}`, { headers: this.headers() }).pipe(
+      catchError(() => { this.itemsS.next(antes); return of(null); }),
+    ).subscribe();
+  }
+
+  private reemplazar(id: string, cambios: Partial<Notificacion>): void {
+    this.itemsS.next(this.itemsS.value.map(n => (n._id === id ? { ...n, ...cambios } : n)));
+  }
+
+  ngOnDestroy(): void { this.detener(); }
+}
