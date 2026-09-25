@@ -41,3 +41,43 @@ export class AdminService {
   private api = `${environment.apiUrl}/Api/admin`;
   constructor(private http: HttpClient) {}
 
+  private headers(): HttpHeaders {
+    return new HttpHeaders({ Authorization: `Bearer ${localStorage.getItem('user_token') || ''}` });
+  }
+  private params(q: Consulta = {}): HttpParams {
+    let p = new HttpParams();
+    for (const [k, v] of Object.entries(q)) if (v !== undefined && v !== null && v !== '') p = p.set(k, String(v));
+    return p;
+  }
+  private get<T>(ruta: string, q?: Consulta): Observable<T> { return this.http.get<T>(`${this.api}/${ruta}`, { headers: this.headers(), params: this.params(q) }); }
+
+  resumen() { return this.get<Resumen>('resumen'); }
+  enVivo() { return this.get<EnVivo>('en-vivo'); }
+  actividad(dias: 7 | 30 | 90) { return this.get<PuntoActividad[]>('actividad', { dias }); }
+  top() { return this.get<Top>('top'); }
+  reciente() { return this.get<ActividadReciente[]>('reciente'); }
+
+  usuarios(q: Consulta) { return this.get<Pagina<UsuarioAdmin>>('usuarios', q); }
+  cambiarRol(id: string, rol: string) { return this.http.patch(`${this.api}/usuarios/${id}/rol`, { rol }, { headers: this.headers() }); }
+  cambiarPlan(id: string, plan: string) { return this.http.patch(`${this.api}/usuarios/${id}/plan`, { plan }, { headers: this.headers() }); }
+  suspender(id: string, motivo = '') { return this.http.patch(`${this.api}/usuarios/${id}/suspender`, { motivo }, { headers: this.headers() }); }
+  reactivar(id: string) { return this.http.patch(`${this.api}/usuarios/${id}/reactivar`, {}, { headers: this.headers() }); }
+
+  canciones(q: Consulta) { return this.get<Pagina<CancionAdmin>>('canciones', q); }
+  editarCancion(id: string, cambios: Partial<Pick<CancionAdmin, 'titulo' | 'album' | 'genero' | 'estado'>>) {
+    return this.http.patch(`${this.api}/canciones/${id}`, cambios, { headers: this.headers() });
+  }
+  eliminarCancion(id: string) { return this.http.delete(`${this.api}/canciones/${id}`, { headers: this.headers() }); }
+
+  reportes(estado?: string) { return this.get<ReporteAdmin[]>('reportes', { estado }); }
+  resolverReporte(id: string, accion: 'descartar' | 'ocultar' | 'suspender') {
+    return this.http.patch<ReporteAdmin>(`${this.api}/reportes/${id}`, { accion }, { headers: this.headers() });
+  }
+
+  generos() { return this.get<GeneroAdmin[]>('generos'); }
+  crearGenero(nombre: string) { return this.http.post(`${this.api}/generos`, { nombre }, { headers: this.headers() }); }
+  renombrarGenero(actual: string, nuevo: string) {
+    return this.http.put(`${this.api}/generos`, { nombre: nuevo }, { headers: this.headers(), params: this.params({ nombre: actual }) });
+  }
+  borrarGenero(nombre: string) { return this.http.delete(`${this.api}/generos`, { headers: this.headers(), params: this.params({ nombre }) }); }
+}
