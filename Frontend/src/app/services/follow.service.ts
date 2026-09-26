@@ -5,9 +5,13 @@ import { environment } from '../../environments/environment';
 
 const KEY = 'following';
 
-/** Artistas que sigue el usuario (se guarda en este navegador). */
+/**
+ * Artistas que sigue el usuario. Se guardan en este navegador (respuesta instantánea)
+ * y se sincronizan con el servidor, que es quien avisa a los artistas de sus nuevos seguidores.
+ */
 @Injectable({ providedIn: 'root' })
 export class FollowService {
+  private http = inject(HttpClient, { optional: true });
   private subject = new BehaviorSubject<string[]>(this.load());
   following$ = this.subject.asObservable();
 
