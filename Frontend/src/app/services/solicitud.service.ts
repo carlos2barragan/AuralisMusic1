@@ -1,14 +1,21 @@
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
-import { Observable } from 'rxjs';
+import { BehaviorSubject, Observable } from 'rxjs';
+import { tap } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
 
 @Injectable({ providedIn: 'root' })
 export class SolicitudService {
   private apiUrl = `${environment.apiUrl}/Api/solicitudes`;
 
+  private pend = new BehaviorSubject<number>(0);
+  /** Número de solicitudes pendientes (insignia del menú de administración). */
+  pendientes$ = this.pend.asObservable();
   constructor(private http: HttpClient) {}
 
+  refrescarPendientes(): void {
+    this.listar('pendiente').subscribe({ next: l => this.pend.next(Array.isArray(l) ? l.length : 0), error: () => {} });
+  }
   private headers(): HttpHeaders {
     const token = localStorage.getItem('user_token') || '';
     return new HttpHeaders({ Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' });
