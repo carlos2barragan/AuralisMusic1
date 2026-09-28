@@ -21,8 +21,8 @@ export class SolicitudService {
     return new HttpHeaders({ Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' });
   }
 
-  enviar(userId: string, mensaje = ''): Observable<any> {
-    return this.http.post(`${this.apiUrl}/${userId}`, { mensaje }, { headers: this.headers() });
+  enviar(userId: string, mensaje = '', extras: { nombreArtistico?: string; genero?: string; enlaces?: string[]; muestraUrl?: string } = {}): Observable<any> {
+    return this.http.post(`${this.apiUrl}/${userId}`, { mensaje, ...extras }, { headers: this.headers() });
   }
 
   miSolicitud(userId: string): Observable<any> {
