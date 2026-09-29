@@ -35,10 +35,10 @@ export class SolicitudService {
   }
 
   aceptar(solicitudId: string): Observable<any> {
-    return this.http.patch(`${this.apiUrl}/${solicitudId}/aceptar`, {}, { headers: this.headers() });
+    return this.http.patch(`${this.apiUrl}/${solicitudId}/aceptar`, {}, { headers: this.headers() }).pipe(tap(() => this.refrescarPendientes()));
   }
 
-  rechazar(solicitudId: string): Observable<any> {
-    return this.http.patch(`${this.apiUrl}/${solicitudId}/rechazar`, {}, { headers: this.headers() });
+  rechazar(solicitudId: string, motivo = ''): Observable<any> {
+    return this.http.patch(`${this.apiUrl}/${solicitudId}/rechazar`, { motivo }, { headers: this.headers() }).pipe(tap(() => this.refrescarPendientes()));
   }
 }
