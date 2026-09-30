@@ -72,6 +72,18 @@ export class AlertService {
     return r.isConfirmed && typeof r.value === 'string' ? r.value.trim() : null;
   }
 
+  /** Como prompt, pero el texto es opcional: devuelve '' si lo deja vacío y null si cancela. */
+  async promptOptional(title: string, placeholder: string, confirmText = 'Confirmar'): Promise<string | null> {
+    const r = await this.base.fire({
+      title,
+      input: 'text',
+      inputPlaceholder: placeholder,
+      showCancelButton: true,
+      confirmButtonText: confirmText,
+      cancelButtonText: 'Cancelar',
+    });
+    return r.isConfirmed ? String(r.value ?? '').trim() : null;
+  }
   loading(title: string, text = ''): void {
     this.base.fire({
       title,
