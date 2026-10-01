@@ -92,7 +92,7 @@ export class UserService {
     );
   }
 
-  registerPlay(userId: string, song: { cancionId: string; titulo: string; cantante: string; genero: string }): Observable<any> {
+  registerPlay(userId: string, song: { cancionId: string; titulo: string; cantante: string; genero: string; imagen?: string; fuente?: 'auralis' | 'audius' }): Observable<any> {
     return this.http.post(`${this.apiUrl}/Usuario/${userId}/play`, song, { headers: this.getHeaders() }).pipe(
       catchError(() => of(null))
     );
