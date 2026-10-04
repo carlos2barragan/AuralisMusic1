@@ -118,3 +118,32 @@ export class LineChartComponent {
 }
 
 /** Barras horizontales (géneros más escuchados). */
+@Component({
+  selector: 'app-hbars',
+  standalone: true,
+  template: `
+    @for (it of items; track it.nombre) {
+      <div class="row">
+        <span class="name">{{ it.nombre }}</span>
+        <span class="track"><span class="bar" [style.width.%]="(it.valor / max) * 100" [style.background]="color"></span></span>
+        <span class="val">{{ it.valor }}</span>
+      </div>
+    }`,
+  styles: [`
+    .row { display: grid; grid-template-columns: minmax(70px, 120px) 1fr 44px; align-items: center; gap: 12px; padding: 7px 0; font-size: 14px; }
+    .name { color: var(--ink); text-transform: capitalize; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .track { height: 10px; border-radius: 6px; background: var(--surface-2); overflow: hidden; }
+    .bar { display: block; height: 100%; border-radius: 6px; transition: width .6s cubic-bezier(.2,.8,.2,1); }
+    .val { text-align: right; color: var(--muted); font-variant-numeric: tabular-nums; }
+    @media (prefers-reduced-motion: reduce) { .bar { transition: none; } }
+  `],
+})
+export class HBarsComponent {
+  @Input() color = '#9C8CFF';
+  items: { nombre: string; valor: number }[] = [];
+  max = 1;
+  @Input() set datos(v: { nombre: string; reproducciones: number }[] | null) {
+    this.items = (v ?? []).map(x => ({ nombre: x.nombre, valor: x.reproducciones }));
+    this.max = Math.max(1, ...this.items.map(i => i.valor));
+  }
+}
