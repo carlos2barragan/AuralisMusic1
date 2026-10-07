@@ -1,0 +1,42 @@
+<div class="nm">
+  <button #boton type="button" class="bell-btn" (click)="alternar()" [attr.aria-expanded]="abierto" aria-haspopup="dialog" aria-controls="panel-notificaciones"
+          [attr.aria-label]="(noLeidas$ | async) ? 'Notificaciones, ' + (noLeidas$ | async) + ' sin leer' : 'Notificaciones'">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="20" height="20" aria-hidden="true"><path d="M18 8a6 6 0 10-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 01-3.4 0"/></svg>
+    @if ((noLeidas$ | async); as n) {
+      <span class="bell-count" aria-hidden="true">{{ etiqueta(n) }}</span>
+    }
+  </button>
+
+  @if (abierto) {
+    <div #panel id="panel-notificaciones" class="panel" role="dialog" aria-label="Notificaciones">
+      <div class="head">
+        <h2>Notificaciones</h2>
+        <button type="button" class="link" (click)="marcarTodas()" [disabled]="!(noLeidas$ | async)">Marcar todo como leído</button>
+      </div>
+
+      <div class="list">
+        @if (cargando$ | async) {
+          @for (i of [1,2,3]; track i) { <div class="sk"><span class="skeleton c"></span><span class="skeleton l"></span></div> }
+        } @else {
+          @for (n of (recientes$ | async); track n._id) {
+            <button type="button" class="item" [class.unread]="!n.leida" (click)="abrir(n)">
+              <span class="ic" [class.logro]="n.tipo === 'logro'">
+                @if (n.imagen) { <app-cover [src]="n.imagen" [seed]="n._id" alt=""></app-cover> }
+                @else { <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path [attr.d]="icono(n.tipo)"/></svg> }
+              </span>
+              <span class="tx">
+                <span class="main"><b>{{ n.actor }}</b> {{ n.texto }}</span>
+                <span class="time">{{ hace(n.createdAt) }}</span>
+              </span>
+              @if (!n.leida) { <span class="dot" role="img" aria-label="Sin leer"></span> }
+            </button>
+          } @empty {
+            <p class="empty">Todo tranquilo por aquí.</p>
+          }
+        }
+      </div>
+
+      <a class="all" routerLink="/notificaciones" (click)="cerrar()">Ver todas</a>
+    </div>
+  }
+</div>
