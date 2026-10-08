@@ -1,4 +1,5 @@
 import { Component, OnInit, OnDestroy, HostListener } from '@angular/core';
+import { NotificationMenuComponent } from '../notification-menu/notification-menu.component';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { FormsModule } from '@angular/forms';
@@ -15,7 +16,7 @@ import { debounceTime, distinctUntilChanged, switchMap, catchError, of } from 'r
 @Component({
   selector: 'app-header',
   standalone: true,
-  imports: [RouterModule, CommonModule, FormsModule, GeometricCoverComponent],
+  imports: [RouterModule, CommonModule, FormsModule, GeometricCoverComponent, NotificationMenuComponent],
   templateUrl: './header.component.html',
   styleUrls: ['./header.component.css'],
 })
@@ -78,7 +79,6 @@ export class HeaderComponent implements OnInit, OnDestroy {
     } catch { return '♪'; }
   }
 
-  showNotifications(): void { this.alert.notify('info', 'Aún no tienes notificaciones nuevas'); }
 
   toggleMenu()    { this.menuOpen = !this.menuOpen; }
   toggleSidebar() { this.uiState.toggle(); }
