@@ -98,10 +98,7 @@
 
     <!-- Right: account -->
     <div class="header-right">
-      <button type="button" class="bell-btn" (click)="showNotifications()" aria-label="Notificaciones">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="20" height="20" aria-hidden="true"><path d="M18 8a6 6 0 10-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 01-3.4 0"/></svg>
-        <span class="bell-dot" aria-hidden="true"></span>
-      </button>
+      <app-notification-menu></app-notification-menu>
       <div class="dropdown">
         <button class="account-btn" (click)="toggleMenu(); $event.stopPropagation()" aria-label="Mi cuenta">
           <span class="avatar-icon">{{ userInitial }}</span>
