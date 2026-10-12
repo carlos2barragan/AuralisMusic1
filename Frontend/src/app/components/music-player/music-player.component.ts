@@ -14,7 +14,7 @@ import { PlaybackService } from '../../services/playback.service';
 import { ListeningLogService } from '../../services/listening-log.service';
 import { GeometricCoverComponent } from '../geometric-cover/geometric-cover.component';
 import { WaveformProgressComponent } from '../waveform-progress/waveform-progress.component';
-import { coverUrl, songSeed, songTitle } from '../../utils/song-utils';
+import { coverUrl, songArtist, songSeed, songTitle } from '../../utils/song-utils';
 
 @Component({
   selector: 'app-music-player',
@@ -91,13 +91,16 @@ export class MusicPlayerComponent implements OnInit, OnDestroy {
         this.isPlayingChange.emit(true);
         this.trackProgress();
         const user = JSON.parse(localStorage.getItem('user') || 'null');
-        // Las pistas de Audius no existen en la base de datos de Auralis: no se registran allí.
-        if (user?._id && this.currentSong && !isAudius) {
+        // Las de Audius no suman a una canción de la base de datos, pero sí cuentan en las estadísticas.
+        if (user?._id && this.currentSong) {
+          const s: any = this.currentSong;
           this.userService.registerPlay(user._id, {
-            cancionId: (this.currentSong as any)._id || '',
-            titulo: this.currentSong.titulo || '',
-            cantante: (this.currentSong.cantante as any)?.cantante || '',
-            genero: (this.currentSong as any).genero || ''
+            cancionId: s._id || '',
+            titulo: songTitle(s),
+            cantante: songArtist(s),
+            genero: s.genero || '',
+            imagen: isAudius ? (coverUrl(s) || '') : (s.imagen || ''),
+            fuente: isAudius ? 'audius' : 'auralis'
           }).subscribe();
         }
         // Save full song object to recently played in localStorage
