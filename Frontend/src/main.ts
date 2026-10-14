@@ -15,6 +15,7 @@ bootstrapApplication(AppComponent, {
 
   providers: [
     provideZoneChangeDetection(),provideRouter(routes),
+    { provide: LOCALE_ID, useValue: "es" },
     provideHttpClient(),
     CommonModule,
     ReactiveFormsModule,
