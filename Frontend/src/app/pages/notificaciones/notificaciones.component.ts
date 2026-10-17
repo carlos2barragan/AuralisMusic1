@@ -80,3 +80,65 @@ export class NotificacionesComponent implements OnInit, OnDestroy {
     }
   }
 
+  private recalcular(): void {
+    const visibles = this.pestana === 'todas' ? this.todas : this.todas.filter(n => categoriaDe(n) === this.pestana);
+    this.grupos = agrupar(visibles);
+  }
+
+  trackGrupo = (_: number, g: { grupo: string }) => g.grupo;
+
+  marcarTodas(): void { this.notis.marcarTodas(); }
+  marcarLeida(n: Notificacion): void { this.notis.marcarLeida(n); }
+
+  /** La fila se desliza hacia afuera y, al terminar, se elimina de verdad. */
+  eliminar(n: Notificacion): void {
+    const reducir = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    this.saliendo.add(n._id);
+    setTimeout(() => { this.saliendo.delete(n._id); this.notis.eliminar(n); }, reducir ? 0 : 240);
+  }
+
+  /* ───────── Acciones por tipo ───────── */
+  escuchar(n: Notificacion): void {
+    if (!n.datos['cancionId']) return;
+    this.songs.getCancionById(n.datos['cancionId']).subscribe({
+      next: c => { this.songs.setCurrentSong(c); this.songs.setIsPlaying(true); this.notis.marcarLeida(n); },
+      error: () => this.alert.notify('error', 'Esa canción ya no está disponible'),
+    });
+  }
+
+  verCancion(n: Notificacion): void {
+    this.notis.marcarLeida(n);
+    this.router.navigate(n.datos['cantanteId'] ? ['/artist', n.datos['cantanteId']] : ['/home']);
+  }
+  verPerfil(n: Notificacion): void { this.notis.marcarLeida(n); this.router.navigate(['/perfil', n.datos['usuarioId']]); }
+  verPlaylist(n: Notificacion): void { this.notis.marcarLeida(n); this.router.navigate(['/playlist', n.datos['playlistId']]); }
+  verPlan(n: Notificacion): void { this.notis.marcarLeida(n); this.router.navigate(['/profile']); }
+  irASubir(n: Notificacion): void { this.notis.marcarLeida(n); this.router.navigate(['/subir']); }
+
+  estado(n: Notificacion): Estado | undefined { return this.estados.get(n._id); }
+
+  aprobar(n: Notificacion): void {
+    const id = n.datos['solicitudId'];
+    this.estados.set(n._id, 'procesando');
+    this.solicitudes.aceptar(id).subscribe({
+      next: () => { this.estados.set(n._id, 'aprobada'); this.notis.marcarLeida(n); this.alert.notify('success', `${n.actor} ahora es artista`); },
+      error: e => this.fallo(n, e),
+    });
+  }
+
+  async rechazar(n: Notificacion): Promise<void> {
+    const motivo = await this.alert.promptOptional(`Rechazar a ${n.actor}`, 'Motivo (opcional)', 'Rechazar');
+    if (motivo === null) return;
+    this.estados.set(n._id, 'procesando');
+    this.solicitudes.rechazar(n.datos['solicitudId'], motivo).subscribe({
+      next: () => { this.estados.set(n._id, 'rechazada'); this.notis.marcarLeida(n); this.alert.notify('info', 'Solicitud rechazada'); },
+      error: e => this.fallo(n, e),
+    });
+  }
+
+  private fallo(n: Notificacion, e: any): void {
+    if (e?.status === 409) { this.estados.set(n._id, 'resuelta'); this.notis.marcarLeida(n); return; }
+    this.estados.delete(n._id);
+    this.alert.error('No se pudo completar', e?.error?.message || 'Inténtalo de nuevo.');
+  }
+}
