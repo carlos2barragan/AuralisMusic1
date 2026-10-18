@@ -1,0 +1,77 @@
+<app-header></app-header>
+<app-sidebar></app-sidebar>
+
+<main class="main-content page-wrap notif-page">
+  <header class="np-head">
+    <div>
+      <h1 class="page-title">Notificaciones</h1>
+      <p class="np-count" aria-live="polite">
+        @if (noLeidas) { <b>{{ noLeidas }}</b> sin leer } @else { Estás al día }
+      </p>
+    </div>
+    <div class="np-head-actions">
+      <a class="np-pref" routerLink="/profile" [queryParams]="{ seccion: 'notificaciones' }">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg>
+        Preferencias de notificaciones
+      </a>
+      <button type="button" class="np-btn" (click)="marcarTodas()" [disabled]="!noLeidas">Marcar todo como leído</button>
+    </div>
+  </header>
+
+  <div class="np-tabs" role="tablist" aria-label="Tipo de notificación" (keydown)="teclaPestana($event)">
+    @for (p of pestanas; track p.id) {
+      <button type="button" role="tab" class="np-tab" [id]="'tab-' + p.id" [class.active]="pestana === p.id"
+              [attr.aria-selected]="pestana === p.id" [attr.tabindex]="pestana === p.id ? 0 : -1" aria-controls="np-panel" (click)="elegir(p.id)">
+        {{ p.texto }}
+        @if (sinLeerEn(p.id); as n) { <span class="np-pill" [attr.aria-label]="n + ' sin leer'">{{ n }}</span> }
+      </button>
+    }
+  </div>
+
+  <section id="np-panel" role="tabpanel" [attr.aria-labelledby]="'tab-' + pestana" class="np-panel">
+    @if (cargando) {
+      <div class="np-list" aria-busy="true" aria-label="Cargando notificaciones">
+        @for (i of [1,2,3,4,5]; track i) {
+          <div class="np-sk"><span class="skeleton ic"></span><span class="sk-text"><span class="skeleton l1"></span><span class="skeleton l2"></span></span></div>
+        }
+      </div>
+    } @else if (grupos.length === 0) {
+      <div class="np-empty">
+        <app-frog [sleeping]="true" style="--frog-size: 150px"></app-frog>
+        <h2>Todo tranquilo por aquí</h2>
+        <p>Cuando haya novedades de tus artistas, tus canciones o tu cuenta, las verás aquí.</p>
+        <a class="np-cta" routerLink="/home">Descubrir música</a>
+      </div>
+    } @else {
+      @for (g of grupos; track trackGrupo($index, g)) {
+        <h2 class="np-group">{{ g.grupo }}</h2>
+        <ul class="np-list">
+          @for (n of g.items; track n._id) {
+            <li class="np-item" [class.unread]="!n.leida" [class.out]="saliendo.has(n._id)" [class.logro]="n.tipo === 'logro'">
+
+              @if (n.tipo === 'logro') {
+                <div class="achv">
+                  <div class="confetti" aria-hidden="true">@for (c of confeti; track c) { <i [style.--i]="c"></i> }</div>
+                  <div class="achv-cover"><app-cover [seed]="n.datos['cancionId'] || n._id" [src]="n.imagen" alt=""></app-cover></div>
+                  <div class="achv-body">
+                    <span class="achv-kicker">Logro desbloqueado</span>
+                    <p class="achv-title">{{ n.texto }}</p>
+                    <span class="np-time">{{ hace(n.createdAt) }}</span>
+                  </div>
+                  <div class="achv-actions">
+                    @if (n.datos['cantanteId']) { <button type="button" class="np-act" (click)="verCancion(n)">Ver canción</button> }
+                  </div>
+                </div>
+              } @else {
+                <span class="np-ic" [class.accent]="!n.imagen">
+                  @if (n.imagen) { <app-cover [src]="n.imagen" [seed]="n._id" alt=""></app-cover> }
+                  @else { <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path [attr.d]="icono(n.tipo)"/></svg> }
+                </span>
+                <span class="np-text">
+                  <span class="np-main"><b>{{ n.actor }}</b> {{ n.texto }}</span>
+                  <span class="np-sub">
+                    @if (n.detalle) { {{ n.detalle }} · }
+                    <span class="np-time">{{ hace(n.createdAt) }}</span>
+                  </span>
+                </span>
+
