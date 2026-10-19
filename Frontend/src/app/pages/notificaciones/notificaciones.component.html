@@ -75,3 +75,50 @@
                   </span>
                 </span>
 
+                <span class="np-actions">
+                  @switch (n.tipo) {
+                    @case ('lanzamiento') { <button type="button" class="np-act primary" (click)="escuchar(n)">Escuchar</button> }
+                    @case ('cancion_publicada') { <button type="button" class="np-act" (click)="verCancion(n)">Ver canción</button> }
+                    @case ('seguidor') { <button type="button" class="np-act" (click)="verPerfil(n)">Ver perfil</button> }
+                    @case ('playlist_add') { <button type="button" class="np-act" (click)="verPlaylist(n)">Ver playlist</button> }
+                    @case ('plan') { <button type="button" class="np-act" (click)="verPlan(n)">Ver plan</button> }
+                    @case ('solicitud_resuelta') {
+                      @if (n.datos['aprobada']) { <button type="button" class="np-act primary" (click)="irASubir(n)">Subir música</button> }
+                    }
+                    @case ('solicitud_artista') {
+                      @switch (estado(n)) {
+                        @case ('aprobada') { <span class="np-chip ok">Aprobada</span> }
+                        @case ('rechazada') { <span class="np-chip no">Rechazada</span> }
+                        @case ('resuelta') { <span class="np-chip">Ya resuelta</span> }
+                        @default {
+                          <button type="button" class="np-act primary" (click)="aprobar(n)" [disabled]="estado(n) === 'procesando'">Aprobar</button>
+                          <button type="button" class="np-act danger" (click)="rechazar(n)" [disabled]="estado(n) === 'procesando'">Rechazar</button>
+                        }
+                      }
+                    }
+                    @case ('reporte') { <a class="np-act" routerLink="/admin/reportes">Revisar</a> }
+                  }
+                </span>
+              }
+
+              <span class="np-tools">
+                @if (!n.leida) {
+                  <button type="button" class="np-tool" (click)="marcarLeida(n)" aria-label="Marcar como leída" title="Marcar como leída">
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>
+                    <span class="tool-txt">Marcar como leída</span>
+                  </button>
+                }
+                <button type="button" class="np-tool" (click)="eliminar(n)" aria-label="Eliminar" title="Eliminar">
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg>
+                  <span class="tool-txt">Eliminar</span>
+                </button>
+              </span>
+
+              @if (!n.leida) { <span class="np-dot" role="img" aria-label="Sin leer"></span> }
+            </li>
+          }
+        </ul>
+      }
+    }
+  </section>
+</main>
