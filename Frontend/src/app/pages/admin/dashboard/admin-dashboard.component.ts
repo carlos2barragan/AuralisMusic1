@@ -55,3 +55,56 @@ export class AdminDashboardComponent implements OnInit, OnDestroy {
     this.admin.reciente().subscribe({ next: r => this.reciente = r, error: () => this.error = true });
   }
 
+  cargarResumen(): void {
+    this.admin.resumen().subscribe({
+      next: r => { this.resumen = r; this.metricas = this.construir(r); this.cargando = false; },
+      error: () => { this.cargando = false; this.error = true; },
+    });
+  }
+
+  cargarVivo(): void {
+    this.admin.enVivo().subscribe({
+      next: v => {
+        this.vivo = v; this.ultimaActualizacion = Date.now();
+        // La tarjeta en vivo sigue el último dato sin esperar al resumen.
+        if (this.resumen) { this.resumen.enLinea.valor = v.enLinea; this.resumen.escuchando.valor = v.escuchando; this.metricas = this.construir(this.resumen); }
+      },
+      error: () => {},
+    });
+  }
+
+  cargarActividad(): void {
+    this.cargandoActividad = true;
+    this.admin.actividad(this.dias).subscribe({
+      next: a => { this.actividad = a; this.cargandoActividad = false; },
+      error: () => { this.cargandoActividad = false; },
+    });
+  }
+
+  elegirDias(d: 7 | 30 | 90): void { this.dias = d; this.cargarActividad(); }
+
+  private construir(r: Resumen): Metrica[] {
+    return [
+      { clave: 'enLinea', etiqueta: 'En línea ahora', tarjeta: r.enLinea, color: '#6EE7B7', en_vivo: true, comparable: false },
+      { clave: 'escuchando', etiqueta: 'Escuchando ahora', tarjeta: r.escuchando, color: '#6EE7B7', en_vivo: true, comparable: false },
+      { clave: 'usuarios', etiqueta: 'Usuarios totales', tarjeta: r.usuarios, nota: `${r.usuarios.hoy} nuevos hoy`, color: '#9C8CFF', comparable: true },
+      { clave: 'artistas', etiqueta: 'Artistas', tarjeta: r.artistas, nota: `${r.artistas.aprobados} aprobados · ${r.artistas.pendientes} pendientes`, color: '#9C8CFF', comparable: true },
+      { clave: 'canciones', etiqueta: 'Canciones totales', tarjeta: r.canciones, nota: `${r.canciones.auralis} en Auralis · ${r.canciones.audius} de Audius escuchadas aquí`, color: '#9C8CFF', comparable: true },
+      { clave: 'plays', etiqueta: 'Reproducciones de hoy', tarjeta: r.reproduccionesHoy, color: '#F2C894', comparable: true },
+      { clave: 'playlists', etiqueta: 'Playlists creadas', tarjeta: r.playlists, color: '#9C8CFF', comparable: true },
+      { clave: 'pendientes', etiqueta: 'Solicitudes pendientes', tarjeta: r.solicitudesPendientes, color: '#FF7A59', link: '/admin/solicitudes', comparable: true },
+    ];
+  }
+
+  textoDelta(m: Metrica): string {
+    if (!m.comparable) return 'Dato en vivo';
+    const d = m.tarjeta.delta;
+    if (d === null) return 'Sin datos de la semana pasada';
+    return `${d > 0 ? '▲' : d < 0 ? '▼' : '='} ${Math.abs(d)}% vs semana pasada`;
+  }
+  claseDelta(m: Metrica): string {
+    const d = m.tarjeta.delta;
+    if (!m.comparable || d === null || d === 0) return 'neutral';
+    return d > 0 ? 'up' : 'down';
+  }
+}
