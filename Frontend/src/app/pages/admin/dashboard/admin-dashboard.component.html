@@ -1,0 +1,67 @@
+<app-header></app-header>
+<app-sidebar></app-sidebar>
+
+<main class="main-content page-wrap dash">
+  <header class="adm-head">
+    <div>
+      <h1 class="page-title">Panel general</h1>
+      <p class="adm-sub">Cómo va Auralis ahora mismo.</p>
+    </div>
+    <p class="live-note"><span class="pulse" aria-hidden="true"></span>En vivo · se actualiza cada 15 s</p>
+  </header>
+
+  @if (error && !resumen) {
+    <div class="adm-card err" role="alert">
+      <h2>No pudimos cargar el panel</h2>
+      <p>Revisa tu conexión e inténtalo de nuevo.</p>
+      <button type="button" class="adm-btn primary" (click)="cargarTodo()">Reintentar</button>
+    </div>
+  } @else {
+    <section class="metrics" aria-label="Métricas principales">
+      @if (cargando) {
+        @for (i of [1,2,3,4,5,6,7,8]; track i) { <div class="metric"><span class="skeleton s1"></span><span class="skeleton s2"></span><span class="skeleton s3"></span></div> }
+      } @else {
+        @for (m of metricas; track m.clave) {
+          @if (m.link) {
+            <a class="metric link" [routerLink]="m.link" [attr.aria-label]="m.etiqueta + ': ' + m.tarjeta.valor + '. Ir a solicitudes'">
+              <ng-container *ngTemplateOutlet="tarjeta; context: { m: m }"></ng-container>
+            </a>
+          } @else {
+            <div class="metric">
+              <ng-container *ngTemplateOutlet="tarjeta; context: { m: m }"></ng-container>
+            </div>
+          }
+        }
+      }
+    </section>
+
+    <div class="grid2">
+      <section class="adm-card" aria-labelledby="h-act">
+        <div class="card-top">
+          <h2 id="h-act">Actividad</h2>
+          <div class="adm-chips" role="group" aria-label="Periodo">
+            @for (d of [7, 30, 90]; track d) {
+              <button type="button" class="adm-chip" [class.active]="dias === d" [attr.aria-pressed]="dias === d" (click)="elegirDias($any(d))">{{ d }} días</button>
+            }
+          </div>
+        </div>
+        @if (cargandoActividad) { <div class="skeleton chart-sk"></div> }
+        @else { <app-line-chart [datos]="actividad"></app-line-chart> }
+      </section>
+
+      <section class="adm-card" aria-labelledby="h-viv">
+        <h2 id="h-viv"><span class="pulse" aria-hidden="true"></span> Sonando ahora mismo</h2>
+        @if (!vivo) {
+          @for (i of [1,2,3]; track i) { <div class="skeleton adm-sk-row" style="margin: 8px 0"></div> }
+        } @else if (vivo.sonando.length === 0) {
+          <div class="adm-empty">
+            <app-frog [sleeping]="true" style="--frog-size: 96px"></app-frog>
+            <h3>Nadie está escuchando</h3>
+            <p>Cuando alguien reproduzca música, aparecerá aquí al instante.</p>
+          </div>
+        } @else {
+          <ol class="plain">
+            @for (s of vivo.sonando; track s.clave) {
+              <li class="track">
+                <span class="cov"><app-cover [src]="s.imagen" [seed]="s.clave"></app-cover></span>
+                <span class="meta"><b>{{ s.titulo }}</b><small>{{ s.cantante }}</small></span>
