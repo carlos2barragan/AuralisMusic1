@@ -65,3 +65,51 @@
               <li class="track">
                 <span class="cov"><app-cover [src]="s.imagen" [seed]="s.clave"></app-cover></span>
                 <span class="meta"><b>{{ s.titulo }}</b><small>{{ s.cantante }}</small></span>
+                <span class="oyentes" [attr.aria-label]="s.oyentes + (s.oyentes === 1 ? ' oyente' : ' oyentes')">
+                  <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 18v-6a9 9 0 0118 0v6"/><path d="M21 19a2 2 0 01-2 2h-1v-6h3zM3 19a2 2 0 002 2h1v-6H3z"/></svg>
+                  {{ s.oyentes }}
+                </span>
+              </li>
+            }
+          </ol>
+        }
+      </section>
+    </div>
+
+    <div class="grid3">
+      <section class="adm-card" aria-labelledby="h-top">
+        <h2 id="h-top">Top 10 canciones de la semana</h2>
+        @if (!top) { @for (i of [1,2,3,4]; track i) { <div class="skeleton adm-sk-row" style="margin: 8px 0"></div> } }
+        @else if (top.canciones.length === 0) { <p class="none">Aún no hay reproducciones esta semana.</p> }
+        @else {
+          <ol class="plain ranked">
+            @for (c of top.canciones; track c.clave; let i = $index) {
+              <li class="track">
+                <span class="rank">{{ i + 1 }}</span>
+                <span class="cov sm"><app-cover [src]="c.imagen" [seed]="c.clave"></app-cover></span>
+                <span class="meta"><b>{{ c.titulo }}</b><small>{{ c.cantante }}</small></span>
+                <span class="val">{{ c.reproducciones }}</span>
+              </li>
+            }
+          </ol>
+        }
+      </section>
+
+      <section class="adm-card" aria-labelledby="h-art">
+        <h2 id="h-art">Top 5 artistas de la semana</h2>
+        @if (!top) { @for (i of [1,2,3]; track i) { <div class="skeleton adm-sk-row" style="margin: 8px 0"></div> } }
+        @else if (top.artistas.length === 0) { <p class="none">Aún no hay reproducciones esta semana.</p> }
+        @else {
+          <ol class="plain ranked">
+            @for (a of top.artistas; track a.nombre; let i = $index) {
+              <li class="track">
+                <span class="rank">{{ i + 1 }}</span>
+                <span class="cov sm round"><app-cover [seed]="a.nombre"></app-cover></span>
+                <span class="meta"><b>{{ a.nombre }}</b></span>
+                <span class="val">{{ a.reproducciones }}</span>
+              </li>
+            }
+          </ol>
+        }
+      </section>
+
