@@ -1,0 +1,71 @@
+<app-header></app-header>
+<app-sidebar></app-sidebar>
+
+<main class="main-content page-wrap">
+  <header class="adm-head">
+    <div>
+      <h1 class="page-title">Usuarios</h1>
+      <p class="adm-sub">{{ total }} {{ total === 1 ? 'usuario' : 'usuarios' }}{{ hayFiltros ? ' con estos filtros' : ' en total' }}</p>
+    </div>
+    <button type="button" class="adm-btn" (click)="exportar()" [disabled]="!total">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+      Exportar CSV
+    </button>
+  </header>
+
+  <div class="adm-toolbar" role="search">
+    <label class="adm-search">
+      <span class="sr-only">Buscar por nombre o correo</span>
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4-4"/></svg>
+      <input type="search" [ngModel]="q" (ngModelChange)="escribir($event)" placeholder="Buscar por nombre o correo" />
+    </label>
+    <select class="adm-select" [(ngModel)]="rol" (change)="filtrar()" aria-label="Filtrar por rol">
+      <option value="">Todos los roles</option><option value="usuario">Oyente</option><option value="cantante">Artista</option><option value="administrador">Admin</option>
+    </select>
+    <select class="adm-select" [(ngModel)]="plan" (change)="filtrar()" aria-label="Filtrar por plan">
+      <option value="">Todos los planes</option><option value="free">Free</option><option value="premium">Premium</option>
+    </select>
+    <select class="adm-select" [(ngModel)]="estado" (change)="filtrar()" aria-label="Filtrar por estado">
+      <option value="">Todos los estados</option><option value="en_linea">En línea</option><option value="desconectado">Desconectado</option><option value="suspendido">Suspendido</option>
+    </select>
+    <label class="date"><span>Desde</span><input class="adm-input" type="date" [(ngModel)]="desde" (change)="filtrar()" /></label>
+    <label class="date"><span>Hasta</span><input class="adm-input" type="date" [(ngModel)]="hasta" (change)="filtrar()" /></label>
+    @if (hayFiltros) { <button type="button" class="adm-btn sm" (click)="limpiar()">Limpiar filtros</button> }
+  </div>
+
+  <div class="adm-tablebox" tabindex="0" role="region" aria-label="Tabla de usuarios">
+    <table class="adm-table">
+      <thead>
+        <tr>
+          <th scope="col" [attr.aria-sort]="ariaSort('nombre')"><button type="button" class="th" (click)="ordenar('nombre')">Usuario {{ flecha('nombre') }}</button></th>
+          <th scope="col" [attr.aria-sort]="ariaSort('rol')"><button type="button" class="th" (click)="ordenar('rol')">Rol {{ flecha('rol') }}</button></th>
+          <th scope="col" [attr.aria-sort]="ariaSort('plan')"><button type="button" class="th" (click)="ordenar('plan')">Plan {{ flecha('plan') }}</button></th>
+          <th scope="col"><span>Estado</span></th>
+          <th scope="col" [attr.aria-sort]="ariaSort('createdAt')"><button type="button" class="th" (click)="ordenar('createdAt')">Registro {{ flecha('createdAt') }}</button></th>
+          <th scope="col"><span class="sr-only">Acciones</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        @if (cargando) {
+          @for (i of [1,2,3,4,5]; track i) { <tr><td colspan="6"><div class="skeleton adm-sk-row" style="margin: 2px 0"></div></td></tr> }
+        } @else if (error) {
+          <tr><td colspan="6"><div class="adm-empty"><h3>No pudimos cargar los usuarios</h3><button type="button" class="adm-btn primary" (click)="cargar()">Reintentar</button></div></td></tr>
+        } @else if (items.length === 0) {
+          <tr><td colspan="6">
+            <div class="adm-empty">
+              <app-frog [sleeping]="true" style="--frog-size: 110px"></app-frog>
+              <h3>No hay usuarios con estos filtros</h3>
+              <p>Prueba con otra búsqueda o limpia los filtros.</p>
+            </div>
+          </td></tr>
+        } @else {
+          @for (u of items; track u._id) {
+            <tr>
+              <td>
+                <div class="adm-who">
+                  <span class="pic round">{{ u.nombre.charAt(0).toUpperCase() }}</span>
+                  <span><b>{{ u.nombre }}</b><small>{{ u.email }}</small></span>
+                </div>
+              </td>
+              <td>
+                <select class="adm-select sm" [ngModel]="u.rol" (ngModelChange)="cambiarRol(u, $event)" [disabled]="u._id === yo || trabajando.has(u._id)" [attr.aria-label]="'Rol de ' + u.nombre">
