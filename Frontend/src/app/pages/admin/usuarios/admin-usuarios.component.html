@@ -69,3 +69,44 @@
               </td>
               <td>
                 <select class="adm-select sm" [ngModel]="u.rol" (ngModelChange)="cambiarRol(u, $event)" [disabled]="u._id === yo || trabajando.has(u._id)" [attr.aria-label]="'Rol de ' + u.nombre">
+                  <option value="usuario">Oyente</option><option value="cantante">Artista</option><option value="administrador">Admin</option>
+                </select>
+              </td>
+              <td>
+                <select class="adm-select sm" [ngModel]="u.plan" (ngModelChange)="cambiarPlan(u, $event)" [disabled]="trabajando.has(u._id)" [attr.aria-label]="'Plan de ' + u.nombre">
+                  <option value="free">Free</option><option value="premium">Premium</option>
+                </select>
+              </td>
+              <td>
+                <span class="adm-badge" [class.ok]="u.estado === 'en_linea'" [class.bad]="u.estado === 'suspendido'">
+                  <span class="led"></span>{{ estadoTxt[u.estado] }}
+                </span>
+              </td>
+              <td>{{ u.createdAt | date:'d MMM y' }}</td>
+              <td>
+                <div class="acts">
+                  <a class="adm-btn sm" [routerLink]="['/perfil', u._id]" [attr.aria-label]="'Ver perfil de ' + u.nombre">Ver perfil</a>
+                  @if (u.suspendido) {
+                    <button type="button" class="adm-btn sm" (click)="reactivar(u)" [disabled]="trabajando.has(u._id)">Reactivar</button>
+                  } @else if (u.rol !== 'administrador') {
+                    <button type="button" class="adm-btn sm danger" (click)="suspender(u)" [disabled]="trabajando.has(u._id)">Suspender</button>
+                  }
+                </div>
+              </td>
+            </tr>
+          }
+        }
+      </tbody>
+    </table>
+  </div>
+
+  @if (!error && total > 0) {
+    <nav class="adm-pager" aria-label="Paginación">
+      <span>Página {{ pagina }} de {{ paginas }}</span>
+      <div class="btns">
+        <button type="button" class="adm-btn sm" (click)="ir(pagina - 1)" [disabled]="pagina <= 1">Anterior</button>
+        <button type="button" class="adm-btn sm" (click)="ir(pagina + 1)" [disabled]="pagina >= paginas">Siguiente</button>
+      </div>
+    </nav>
+  }
+</main>
