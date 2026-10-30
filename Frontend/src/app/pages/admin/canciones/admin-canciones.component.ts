@@ -64,3 +64,59 @@ export class AdminCancionesComponent implements OnInit, OnDestroy {
     });
   }
 
+  get hayFiltros(): boolean { return !!(this.q || this.estado); }
+  limpiar(): void { this.q = ''; this.estado = ''; this.pagina = 1; this.cargar(); }
+
+  escuchar(c: CancionAdmin): void {
+    this.songs.setCurrentSong({ ...(c as any), plays: c.plays } as any);
+    this.songs.setIsPlaying(true);
+  }
+
+  editar(c: CancionAdmin): void {
+    this.editando = c;
+    this.form = { titulo: c.titulo, album: c.album, genero: c.genero, estado: c.estado };
+    this.dlg?.nativeElement.showModal();
+  }
+  cerrarEdicion(): void { this.dlg?.nativeElement.close(); this.editando = null; }
+
+  guardar(): void {
+    const c = this.editando;
+    if (!c || !this.form.titulo.trim()) return;
+    this.aplicar(c, this.admin.editarCancion(c._id, this.form as any), 'Canción actualizada', () => this.cerrarEdicion());
+  }
+
+  async alternarVisibilidad(c: CancionAdmin): Promise<void> {
+    const ocultar = c.estado !== 'oculta';
+    if (ocultar) {
+      const ok = await this.alert.confirm('¿Ocultar esta canción?', `“${c.titulo}” dejará de aparecer en Auralis, pero no se borra.`, 'Ocultar');
+      if (!ok.isConfirmed) return;
+    }
+    this.aplicar(c, this.admin.editarCancion(c._id, { estado: ocultar ? 'oculta' : 'publicada' }), ocultar ? 'Canción oculta' : 'Canción publicada');
+  }
+
+  async eliminar(c: CancionAdmin): Promise<void> {
+    const ok = await this.alert.confirm('¿Eliminar esta canción?', `“${c.titulo}” se borrará de Auralis y de las playlists donde esté. No se puede deshacer.`, 'Sí, eliminar');
+    if (!ok.isConfirmed) return;
+    this.aplicar(c, this.admin.eliminarCancion(c._id), 'Canción eliminada');
+  }
+
+  private aplicar(c: CancionAdmin, peticion: import('rxjs').Observable<any>, mensaje: string, despues?: () => void): void {
+    this.trabajando.add(c._id);
+    peticion.subscribe({
+      next: () => { this.trabajando.delete(c._id); this.alert.notify('success', mensaje); despues?.(); this.cargar(); },
+      error: e => { this.trabajando.delete(c._id); this.alert.error('No se pudo completar', e?.error?.message || e?.error?.mensaje || 'Inténtalo de nuevo.'); },
+    });
+  }
+
+  exportar(): void {
+    this.admin.canciones(this.consulta({ page: 1, limit: 100 })).subscribe({
+      next: async r => {
+        let todas = [...r.items];
+        for (let p = 2; p <= r.paginas; p++) todas = todas.concat((await firstValueFrom(this.admin.canciones(this.consulta({ page: p, limit: 100 })))).items);
+        descargarCsv('canciones-auralis.csv', ['Título', 'Artista', 'Género', 'Reproducciones', 'Estado', 'Fecha'],
+          todas.map(c => [c.titulo, c.cantante?.cantante || '', c.genero, c.plays, ESTADO[c.estado], c.createdAt?.slice(0, 10)]));
+      },
+      error: () => this.alert.error('No se pudo exportar', 'Inténtalo de nuevo.'),
+    });
+  }
+}
