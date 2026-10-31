@@ -1,0 +1,70 @@
+<app-header></app-header>
+<app-sidebar></app-sidebar>
+
+<main class="main-content page-wrap">
+  <header class="adm-head">
+    <div>
+      <h1 class="page-title">Canciones</h1>
+      <p class="adm-sub">{{ total }} {{ total === 1 ? 'canción subida' : 'canciones subidas' }} a Auralis{{ hayFiltros ? ' con estos filtros' : '' }}</p>
+    </div>
+    <button type="button" class="adm-btn" (click)="exportar()" [disabled]="!total">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+      Exportar CSV
+    </button>
+  </header>
+
+  <div class="adm-toolbar" role="search">
+    <label class="adm-search">
+      <span class="sr-only">Buscar por título, artista o género</span>
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4-4"/></svg>
+      <input type="search" [ngModel]="q" (ngModelChange)="escribir($event)" placeholder="Buscar por título, artista o género" />
+    </label>
+    <select class="adm-select" [(ngModel)]="estado" (change)="filtrar()" aria-label="Filtrar por estado">
+      <option value="">Todos los estados</option><option value="publicada">Publicada</option><option value="revision">En revisión</option><option value="oculta">Oculta</option>
+    </select>
+    @if (hayFiltros) { <button type="button" class="adm-btn sm" (click)="limpiar()">Limpiar filtros</button> }
+  </div>
+
+  <div class="adm-tablebox" tabindex="0" role="region" aria-label="Tabla de canciones">
+    <table class="adm-table">
+      <thead>
+        <tr>
+          <th scope="col" [attr.aria-sort]="ariaSort('titulo')"><button type="button" class="th" (click)="ordenar('titulo')">Canción {{ flecha('titulo') }}</button></th>
+          <th scope="col" [attr.aria-sort]="ariaSort('genero')"><button type="button" class="th" (click)="ordenar('genero')">Género {{ flecha('genero') }}</button></th>
+          <th scope="col" class="num" [attr.aria-sort]="ariaSort('plays')"><button type="button" class="th end" (click)="ordenar('plays')">Reproducciones {{ flecha('plays') }}</button></th>
+          <th scope="col" [attr.aria-sort]="ariaSort('createdAt')"><button type="button" class="th" (click)="ordenar('createdAt')">Fecha {{ flecha('createdAt') }}</button></th>
+          <th scope="col" [attr.aria-sort]="ariaSort('estado')"><button type="button" class="th" (click)="ordenar('estado')">Estado {{ flecha('estado') }}</button></th>
+          <th scope="col"><span class="sr-only">Acciones</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        @if (cargando) {
+          @for (i of [1,2,3,4,5]; track i) { <tr><td colspan="6"><div class="skeleton adm-sk-row" style="margin: 2px 0"></div></td></tr> }
+        } @else if (error) {
+          <tr><td colspan="6"><div class="adm-empty"><h3>No pudimos cargar las canciones</h3><button type="button" class="adm-btn primary" (click)="cargar()">Reintentar</button></div></td></tr>
+        } @else if (items.length === 0) {
+          <tr><td colspan="6">
+            <div class="adm-empty">
+              <app-frog [sleeping]="true" style="--frog-size: 110px"></app-frog>
+              <h3>{{ hayFiltros ? 'No hay canciones con estos filtros' : 'Todavía no hay canciones' }}</h3>
+              <p>{{ hayFiltros ? 'Prueba con otra búsqueda o limpia los filtros.' : 'Cuando un artista suba música, la verás aquí.' }}</p>
+            </div>
+          </td></tr>
+        } @else {
+          @for (c of items; track c._id) {
+            <tr [class.hidden-row]="c.estado === 'oculta'">
+              <td>
+                <div class="adm-who">
+                  <span class="pic"><app-cover [src]="c.imagen" [seed]="c._id"></app-cover></span>
+                  <span><b>{{ c.titulo }}</b><small>{{ c.cantante?.cantante || 'Artista desconocido' }}</small></span>
+                </div>
+              </td>
+              <td class="cap">{{ c.genero || '—' }}</td>
+              <td class="num">{{ c.plays | number }}</td>
+              <td>{{ c.createdAt | date:'d MMM y' }}</td>
+              <td>
+                <span class="adm-badge" [class.ok]="c.estado === 'publicada'" [class.warn]="c.estado === 'revision'" [class.bad]="c.estado === 'oculta'">{{ estadoTxt[c.estado] }}</span>
+              </td>
+              <td>
+                <div class="acts">
+                  <button type="button" class="adm-btn sm" (click)="escuchar(c)" [attr.aria-label]="'Escuchar ' + c.titulo">Escuchar</button>
