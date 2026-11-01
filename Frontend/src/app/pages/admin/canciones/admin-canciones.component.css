@@ -1,0 +1,5 @@
+:host { display: block; }
+.cap { text-transform: capitalize; color: var(--muted); }
+.hidden-row td { opacity: .6; }
+.th.end { justify-content: flex-end; }
+.adm-tablebox:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
