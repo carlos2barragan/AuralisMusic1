@@ -68,3 +68,43 @@
               <td>
                 <div class="acts">
                   <button type="button" class="adm-btn sm" (click)="escuchar(c)" [attr.aria-label]="'Escuchar ' + c.titulo">Escuchar</button>
+                  <button type="button" class="adm-btn sm" (click)="editar(c)" [attr.aria-label]="'Editar ' + c.titulo">Editar</button>
+                  <button type="button" class="adm-btn sm" (click)="alternarVisibilidad(c)" [disabled]="trabajando.has(c._id)">{{ c.estado === 'oculta' ? 'Publicar' : 'Ocultar' }}</button>
+                  <button type="button" class="adm-btn sm danger" (click)="eliminar(c)" [disabled]="trabajando.has(c._id)" [attr.aria-label]="'Eliminar ' + c.titulo">Eliminar</button>
+                </div>
+              </td>
+            </tr>
+          }
+        }
+      </tbody>
+    </table>
+  </div>
+
+  @if (!error && total > 0) {
+    <nav class="adm-pager" aria-label="Paginación">
+      <span>Página {{ pagina }} de {{ paginas }}</span>
+      <div class="btns">
+        <button type="button" class="adm-btn sm" (click)="ir(pagina - 1)" [disabled]="pagina <= 1">Anterior</button>
+        <button type="button" class="adm-btn sm" (click)="ir(pagina + 1)" [disabled]="pagina >= paginas">Siguiente</button>
+      </div>
+    </nav>
+  }
+
+  <dialog #dlg class="adm-dialog" aria-labelledby="dlg-title" (close)="editando = null">
+    <form (ngSubmit)="guardar()">
+      <h2 id="dlg-title">Editar canción</h2>
+      <label class="adm-field">Título<input class="adm-input" name="titulo" [(ngModel)]="form.titulo" required maxlength="150" /></label>
+      <label class="adm-field">Álbum<input class="adm-input" name="album" [(ngModel)]="form.album" maxlength="150" /></label>
+      <label class="adm-field">Género<input class="adm-input" name="genero" [(ngModel)]="form.genero" maxlength="60" /></label>
+      <label class="adm-field">Estado
+        <select class="adm-select" name="estado" [(ngModel)]="form.estado">
+          <option value="publicada">Publicada</option><option value="revision">En revisión</option><option value="oculta">Oculta</option>
+        </select>
+      </label>
+      <div class="row">
+        <button type="button" class="adm-btn" (click)="cerrarEdicion()">Cancelar</button>
+        <button type="submit" class="adm-btn primary" [disabled]="!form.titulo.trim()">Guardar cambios</button>
+      </div>
+    </form>
+  </dialog>
+</main>
