@@ -1,0 +1,56 @@
+<app-header></app-header>
+<app-sidebar></app-sidebar>
+
+<main class="main-content page-wrap rep">
+  <header class="adm-head">
+    <div>
+      <h1 class="page-title">Reportes</h1>
+      <p class="adm-sub">Contenido que los usuarios han marcado para revisión.</p>
+    </div>
+  </header>
+
+  <div class="adm-chips" role="group" aria-label="Filtrar reportes" style="margin-bottom: 16px">
+    @for (f of filtros; track f.id) {
+      <button type="button" class="adm-chip" [class.active]="filtro === f.id" [attr.aria-pressed]="filtro === f.id" (click)="elegir(f.id)">{{ f.txt }}</button>
+    }
+  </div>
+
+  @if (cargando) {
+    <div class="list">@for (i of [1,2,3]; track i) { <div class="skeleton card-sk"></div> }</div>
+  } @else if (error) {
+    <div class="adm-card" role="alert"><h2>No pudimos cargar los reportes</h2><button type="button" class="adm-btn primary" (click)="cargar()">Reintentar</button></div>
+  } @else if (items.length === 0) {
+    <div class="adm-card">
+      <div class="adm-empty">
+        <app-frog [sleeping]="true" style="--frog-size: 120px"></app-frog>
+        <h3>{{ filtro === 'pendiente' ? 'No hay reportes pendientes' : 'No hay reportes' }}</h3>
+        <p>{{ filtro === 'pendiente' ? 'Todo en orden: nadie ha reportado contenido que siga sin revisar.' : 'Cuando haya reportes con este estado, aparecerán aquí.' }}</p>
+      </div>
+    </div>
+  } @else {
+    <ul class="list">
+      @for (r of items; track r._id) {
+        <li class="adm-card item">
+          <div class="top">
+            <span class="adm-badge violet">{{ tipoTxt[r.tipo] }}</span>
+            <h2>{{ r.objetivoNombre }}</h2>
+            <span class="adm-badge" [class.warn]="r.estado === 'pendiente'" [class.ok]="r.estado === 'resuelto'">{{ r.estado === 'pendiente' ? 'Pendiente' : r.estado === 'resuelto' ? 'Resuelto' : 'Descartado' }}</span>
+          </div>
+          <p class="motivo"><b>Motivo:</b> {{ r.motivo }}</p>
+          @if (r.detalle) { <p class="detalle">{{ r.detalle }}</p> }
+          <p class="meta">Reportado por {{ r.reportadoPor?.nombre || 'un usuario' }} · <time [attr.datetime]="r.createdAt" [title]="r.createdAt | date:'medium'">{{ hace(r.createdAt) }}</time>
+            @if (r.accion) { · Acción: {{ r.accion }} }
+          </p>
+          @if (r.estado === 'pendiente') {
+            <div class="acts">
+              <button type="button" class="adm-btn sm" (click)="descartar(r)" [disabled]="trabajando.has(r._id)">Descartar</button>
+              @if (r.tipo === 'cancion') { <button type="button" class="adm-btn sm" (click)="ocultar(r)" [disabled]="trabajando.has(r._id)">Ocultar contenido</button> }
+              <button type="button" class="adm-btn sm danger" (click)="suspender(r)" [disabled]="trabajando.has(r._id)">Suspender usuario</button>
+              @if (r.tipo === 'perfil') { <a class="adm-btn sm" [routerLink]="['/perfil', r.objetivoId]">Ver perfil</a> }
+            </div>
+          }
+        </li>
+      }
+    </ul>
+  }
+</main>
