@@ -1,0 +1,9 @@
+:host { display: block; }
+.rep { max-width: 960px; }
+.list { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.card-sk { height: 150px; border-radius: 20px; }
+.item .top { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 8px; }
+.item .top h2 { margin: 0; flex: 1; min-width: 0; }
+.motivo { margin: 0; } .detalle { margin: 8px 0 0; padding: 10px 12px; background: var(--bg); border-radius: 12px; color: var(--muted); line-height: 1.5; }
+.meta { margin: 10px 0 0; color: var(--faint); font-size: 13px; }
+.acts { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
