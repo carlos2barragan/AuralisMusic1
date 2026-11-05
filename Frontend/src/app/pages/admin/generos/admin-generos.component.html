@@ -1,0 +1,53 @@
+<app-header></app-header>
+<app-sidebar></app-sidebar>
+
+<main class="main-content page-wrap gen">
+  <header class="adm-head">
+    <div>
+      <h1 class="page-title">Géneros</h1>
+      <p class="adm-sub">Crea, edita o borra los géneros que se muestran en Auralis.</p>
+    </div>
+  </header>
+
+  <form class="adm-card nuevo" (ngSubmit)="crear()">
+    <label class="adm-field" style="margin: 0; flex: 1">
+      Nuevo género
+      <input class="adm-input" name="nuevo" [(ngModel)]="nuevo" maxlength="40" placeholder="Por ejemplo: Reggaetón" autocomplete="off" />
+    </label>
+    <button type="submit" class="adm-btn primary" [disabled]="!nuevo.trim() || creando">{{ creando ? 'Creando…' : 'Crear género' }}</button>
+  </form>
+
+  @if (cargando) {
+    <div class="adm-card" style="margin-top: 14px">@for (i of [1,2,3]; track i) { <div class="skeleton adm-sk-row" style="margin: 6px 0"></div> }</div>
+  } @else if (error) {
+    <div class="adm-card" role="alert" style="margin-top: 14px"><h2>No pudimos cargar los géneros</h2><button type="button" class="adm-btn primary" (click)="cargar()">Reintentar</button></div>
+  } @else if (generos.length === 0) {
+    <div class="adm-card" style="margin-top: 14px">
+      <div class="adm-empty">
+        <app-frog [sleeping]="true" style="--frog-size: 120px"></app-frog>
+        <h3>Todavía no hay géneros</h3>
+        <p>Crea el primero con el formulario de arriba.</p>
+      </div>
+    </div>
+  } @else {
+    <div class="adm-tablebox" style="margin-top: 14px" role="region" aria-label="Lista de géneros" tabindex="0">
+      <table class="adm-table" style="min-width: 520px">
+        <thead><tr><th scope="col"><span>Género</span></th><th scope="col" class="num"><span style="justify-content: flex-end">Canciones</span></th><th scope="col"><span class="sr-only">Acciones</span></th></tr></thead>
+        <tbody>
+          @for (g of generos; track g.nombre) {
+            <tr>
+              <td class="nombre">{{ g.nombre }}</td>
+              <td class="num">{{ g.canciones }}</td>
+              <td>
+                <div class="acts">
+                  <button type="button" class="adm-btn sm" (click)="editar(g)" [disabled]="trabajando.has(g.nombre)" [attr.aria-label]="'Editar ' + g.nombre">Editar</button>
+                  <button type="button" class="adm-btn sm danger" (click)="borrar(g)" [disabled]="trabajando.has(g.nombre)" [attr.aria-label]="'Borrar ' + g.nombre">Borrar</button>
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</main>
