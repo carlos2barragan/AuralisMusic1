@@ -1,17 +1,21 @@
 import { Component, OnInit } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { RouterModule } from '@angular/router';
+import { DatePipe } from '@angular/common';
+import { FormsModule } from '@angular/forms';
 import { SolicitudService } from '../../services/solicitud.service';
 import { AlertService } from '../../services/alert.service';
 import { HeaderComponent } from '../../components/header/header.component';
 import { SidebarComponent } from '../../components/sidebar/sidebar.component';
+import { FrogComponent } from '../../components/frog/frog.component';
+import { GeometricCoverComponent } from '../../components/geometric-cover/geometric-cover.component';
+
+const ESTADO: Record<string, string> = { pendiente: 'Pendiente', aceptada: 'Aprobada', rechazada: 'Rechazada' };
 
 @Component({
   standalone: true,
   selector: 'app-admin-solicitudes',
   templateUrl: './admin-solicitudes.component.html',
   styleUrls: ['./admin-solicitudes.component.css'],
-  imports: [CommonModule, RouterModule, HeaderComponent, SidebarComponent],
+  imports: [FormsModule, DatePipe, HeaderComponent, SidebarComponent, FrogComponent, GeometricCoverComponent],
 })
 export class AdminSolicitudesComponent implements OnInit {
   solicitudes: any[] = [];
