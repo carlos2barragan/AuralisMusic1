@@ -20,8 +20,14 @@ const ESTADO: Record<string, string> = { pendiente: 'Pendiente', aceptada: 'Apro
 export class AdminSolicitudesComponent implements OnInit {
   solicitudes: any[] = [];
   loading = false;
+  error = false;
   filtro: string = 'pendiente';
+  q = '';
   procesando: Record<string, boolean> = {};
+  readonly estadoTxt = ESTADO;
+  readonly filtros = [
+    { id: 'pendiente', txt: 'Pendientes' }, { id: 'aceptada', txt: 'Aprobadas' }, { id: 'rechazada', txt: 'Rechazadas' }, { id: '', txt: 'Todas' },
+  ];
 
   constructor(
     private solicitudService: SolicitudService,
