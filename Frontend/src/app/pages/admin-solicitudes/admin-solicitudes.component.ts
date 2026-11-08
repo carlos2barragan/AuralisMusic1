@@ -29,20 +29,22 @@ export class AdminSolicitudesComponent implements OnInit {
     { id: 'pendiente', txt: 'Pendientes' }, { id: 'aceptada', txt: 'Aprobadas' }, { id: 'rechazada', txt: 'Rechazadas' }, { id: '', txt: 'Todas' },
   ];
 
-  constructor(
-    private solicitudService: SolicitudService,
-    private alert: AlertService
-  ) {}
+  constructor(private solicitudService: SolicitudService, private alert: AlertService) {}
 
-  ngOnInit(): void {
-    this.cargar();
+  ngOnInit(): void { this.cargar(); }
+
+  get visibles(): any[] {
+    const q = this.q.trim().toLowerCase();
+    if (!q) return this.solicitudes;
+    return this.solicitudes.filter(s =>
+      [s.nombre, s.nombreArtistico, s.email, s.genero].some((v: string) => (v || '').toLowerCase().includes(q)));
   }
 
   cargar(): void {
-    this.loading = true;
+    this.loading = true; this.error = false;
     this.solicitudService.listar(this.filtro || undefined).subscribe({
       next: (data) => { this.solicitudes = data; this.loading = false; },
-      error: () => { this.loading = false; }
+      error: () => { this.loading = false; this.error = true; },
     });
   }
 
