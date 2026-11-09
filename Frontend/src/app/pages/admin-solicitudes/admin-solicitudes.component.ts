@@ -48,22 +48,24 @@ export class AdminSolicitudesComponent implements OnInit {
     });
   }
 
-  setFiltro(f: string): void {
-    this.filtro = f;
-    this.cargar();
+  setFiltro(f: string): void { this.filtro = f; this.cargar(); }
+
+  nombreMostrado(s: any): string { return s.nombreArtistico || s.nombre; }
+
+  /** Etiqueta corta de un enlace: el dominio sin "www." */
+  etiquetaEnlace(url: string): string {
+    try { return new URL(url).hostname.replace(/^www\./, ''); } catch { return url; }
   }
 
   aceptar(s: any): void {
     this.procesando[s._id] = true;
     this.solicitudService.aceptar(s._id).subscribe({
-      next: () => {
-        this.alert.success('Aceptada', `${s.nombre} ahora es artista.`);
-        this.cargar();
-      },
+      next: () => { this.alert.notify('success', `${this.nombreMostrado(s)} ahora es artista`); this.cargar(); },
       error: (err) => {
-        this.alert.error('Error', err?.error?.message || 'No se pudo aceptar.');
         this.procesando[s._id] = false;
-      }
+        if (err?.status === 409) { this.alert.notify('info', 'Esta solicitud ya estaba resuelta'); this.cargar(); return; }
+        this.alert.error('Error', err?.error?.message || 'No se pudo aprobar.');
+      },
     });
   }
 
