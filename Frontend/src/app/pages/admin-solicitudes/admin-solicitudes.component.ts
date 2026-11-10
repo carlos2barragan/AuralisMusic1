@@ -69,17 +69,17 @@ export class AdminSolicitudesComponent implements OnInit {
     });
   }
 
-  rechazar(s: any): void {
+  async rechazar(s: any): Promise<void> {
+    const motivo = await this.alert.promptOptional(`Rechazar a ${this.nombreMostrado(s)}`, 'Motivo (opcional)', 'Rechazar');
+    if (motivo === null) return;
     this.procesando[s._id] = true;
-    this.solicitudService.rechazar(s._id).subscribe({
-      next: () => {
-        this.alert.notify('info', `Solicitud de ${s.nombre} rechazada.`);
-        this.cargar();
-      },
+    this.solicitudService.rechazar(s._id, motivo).subscribe({
+      next: () => { this.alert.notify('info', `Solicitud de ${this.nombreMostrado(s)} rechazada`); this.cargar(); },
       error: (err) => {
-        this.alert.error('Error', err?.error?.message || 'No se pudo rechazar.');
         this.procesando[s._id] = false;
-      }
+        if (err?.status === 409) { this.alert.notify('info', 'Esta solicitud ya estaba resuelta'); this.cargar(); return; }
+        this.alert.error('Error', err?.error?.message || 'No se pudo rechazar.');
+      },
     });
   }
 }
