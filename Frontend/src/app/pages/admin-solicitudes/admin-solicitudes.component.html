@@ -23,35 +23,37 @@
   </div>
 
   @if (loading) {
-    <div class="loading-row">
-      <div class="mini-spinner"></div>
-      <span>Cargando solicitudes…</span>
+    <div class="lista">@for (i of [1,2]; track i) { <div class="skeleton card-sk"></div> }</div>
+  } @else if (error) {
+    <div class="adm-card" role="alert"><h2>No pudimos cargar las solicitudes</h2><button type="button" class="adm-btn primary" (click)="cargar()">Reintentar</button></div>
+  } @else if (visibles.length === 0) {
+    <div class="adm-card">
+      <div class="adm-empty">
+        <app-frog [sleeping]="true" style="--frog-size: 120px"></app-frog>
+        <h3>{{ q ? 'Ninguna solicitud coincide' : 'No hay solicitudes ' + (filtro ? (filtro === 'pendiente' ? 'pendientes' : filtro === 'aceptada' ? 'aprobadas' : 'rechazadas') : '') }}</h3>
+        <p>{{ q ? 'Prueba con otra búsqueda.' : 'Cuando alguien pida ser artista, aparecerá aquí.' }}</p>
+      </div>
     </div>
-  }
-
-  <!-- Empty state -->
-  @if (!loading && solicitudes.length === 0) {
-    <div class="empty-state">
-      <p>No hay solicitudes {{ filtro ? filtro + 's' : '' }} en este momento.</p>
-    </div>
-  }
-
-  <!-- List -->
-  @if (!loading && solicitudes.length > 0) {
-    <div class="solicitudes-list">
-      @for (s of solicitudes; track s) {
-        <div class="solicitud-card">
-          <div class="sc-avatar">
-            {{ s.nombre?.charAt(0)?.toUpperCase() || '?' }}
-          </div>
-          <div class="sc-body">
-            <div class="sc-header">
-              <span class="sc-name">{{ s.nombre }}</span>
-              <span class="sc-estado" [class]="'sc-estado sc-estado-' + s.estado">{{ s.estado }}</span>
+  } @else {
+    <ul class="lista">
+      @for (s of visibles; track s._id) {
+        <li class="adm-card item">
+          <div class="foto"><app-cover [src]="s.userId?.avatar || ''" [seed]="s._id" [alt]="'Foto de ' + nombreMostrado(s)"></app-cover></div>
+          <div class="cuerpo">
+            <div class="fila">
+              <h2>{{ nombreMostrado(s) }}</h2>
+              <span class="adm-badge" [class.warn]="s.estado === 'pendiente'" [class.ok]="s.estado === 'aceptada'" [class.bad]="s.estado === 'rechazada'">{{ estadoTxt[s.estado] }}</span>
+              @if (s.genero) { <span class="adm-badge violet">{{ s.genero }}</span> }
             </div>
-            <span class="sc-email">{{ s.email }}</span>
-            @if (s.mensaje) {
-              <p class="sc-mensaje">{{ s.mensaje }}</p>
+            <p class="sub">
+              @if (s.nombreArtistico && s.nombreArtistico !== s.nombre) { {{ s.nombre }} · }
+              {{ s.email }} · Enviada el {{ s.createdAt | date:'d MMM y, HH:mm' }}
+            </p>
+            @if (s.mensaje) { <p class="msg">{{ s.mensaje }}</p> }
+            @if (s.enlaces?.length) {
+              <p class="enlaces">
+                @for (e of s.enlaces; track e) { <a [href]="e" target="_blank" rel="noopener noreferrer">{{ etiquetaEnlace(e) }}</a> }
+              </p>
             }
             @if (s.createdAt) {
               <span class="sc-fecha">Enviada el {{ s.createdAt | date:'d MMM yyyy, HH:mm' }}</span>
