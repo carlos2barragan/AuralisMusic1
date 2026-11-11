@@ -1,29 +1,27 @@
 <app-header></app-header>
 <app-sidebar></app-sidebar>
 
-<main class="main-content page-wrap">
-  <header class="page-head">
-    <h1 class="page-title">Solicitudes de artista</h1>
-    <p class="page-sub">Revisa quién quiere publicar música en Auralis.</p>
+<main class="main-content page-wrap sol">
+  <header class="adm-head">
+    <div>
+      <h1 class="page-title">Solicitudes de artistas</h1>
+      <p class="adm-sub">Revisa quién quiere publicar música en Auralis.</p>
+    </div>
   </header>
 
-  <!-- Filter tabs -->
-  <div class="filter-tabs">
-    <button class="filter-btn" [class.active]="filtro==='pendiente'" (click)="setFiltro('pendiente')">
-      Pendientes
-    </button>
-    <button class="filter-btn" [class.active]="filtro==='aceptada'" (click)="setFiltro('aceptada')">
-      Aceptadas
-    </button>
-    <button class="filter-btn" [class.active]="filtro==='rechazada'" (click)="setFiltro('rechazada')">
-      Rechazadas
-    </button>
-    <button class="filter-btn" [class.active]="filtro===''" (click)="setFiltro('')">
-      Todas
-    </button>
+  <div class="adm-toolbar" role="search">
+    <div class="adm-chips" role="group" aria-label="Filtrar por estado">
+      @for (f of filtros; track f.id) {
+        <button type="button" class="adm-chip" [class.active]="filtro === f.id" [attr.aria-pressed]="filtro === f.id" (click)="setFiltro(f.id)">{{ f.txt }}</button>
+      }
+    </div>
+    <label class="adm-search" style="margin-left: auto">
+      <span class="sr-only">Buscar solicitudes</span>
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4-4"/></svg>
+      <input type="search" [(ngModel)]="q" placeholder="Buscar por nombre, correo o género" />
+    </label>
   </div>
 
-  <!-- Loading -->
   @if (loading) {
     <div class="loading-row">
       <div class="mini-spinner"></div>
