@@ -55,28 +55,20 @@
                 @for (e of s.enlaces; track e) { <a [href]="e" target="_blank" rel="noopener noreferrer">{{ etiquetaEnlace(e) }}</a> }
               </p>
             }
-            @if (s.createdAt) {
-              <span class="sc-fecha">Enviada el {{ s.createdAt | date:'d MMM yyyy, HH:mm' }}</span>
+            @if (s.muestraUrl) {
+              <div class="muestra">
+                <span>Muestra de audio</span>
+                <audio controls preload="none" [src]="s.muestraUrl" [attr.aria-label]="'Muestra de ' + nombreMostrado(s)"></audio>
+              </div>
+            } @else if (s.estado === 'pendiente') {
+              <p class="sin">No adjuntó muestra de audio.</p>
             }
+            @if (s.estado === 'rechazada' && s.motivoRechazo) { <p class="motivo"><b>Motivo del rechazo:</b> {{ s.motivoRechazo }}</p> }
           </div>
           @if (s.estado === 'pendiente') {
-            <div class="sc-actions">
-              <button class="sc-btn sc-btn-accept" (click)="aceptar(s)" [disabled]="procesando[s._id]">
-                @if (!procesando[s._id]) {
-                  <span>Aceptar</span>
-                }
-                @if (procesando[s._id]) {
-                  <span>…</span>
-                }
-              </button>
-              <button class="sc-btn sc-btn-reject" (click)="rechazar(s)" [disabled]="procesando[s._id]">
-                @if (!procesando[s._id]) {
-                  <span>Rechazar</span>
-                }
-                @if (procesando[s._id]) {
-                  <span>…</span>
-                }
-              </button>
+            <div class="acts">
+              <button type="button" class="adm-btn primary" (click)="aceptar(s)" [disabled]="procesando[s._id]">Aprobar</button>
+              <button type="button" class="adm-btn danger" (click)="rechazar(s)" [disabled]="procesando[s._id]">Rechazar</button>
             </div>
           }
         </div>
