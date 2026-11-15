@@ -1,9 +1,9 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
 import { UserService } from '../../services/user.service';
 import { SolicitudService } from '../../services/solicitud.service';
 import { HeaderComponent } from '../../components/header/header.component';
 import { CommonModule } from '@angular/common';
-import { RouterModule } from '@angular/router';
+import { ActivatedRoute, RouterModule } from '@angular/router';
 import { FormsModule, ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { PlaylistService } from '../../services/playlist.service';
 import { PlaylistComponent } from '../../components/playlist/playlist.component';
