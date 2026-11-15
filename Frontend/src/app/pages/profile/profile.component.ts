@@ -38,7 +38,21 @@ export class ProfileComponent implements OnInit {
   savingProfile = false;
   savingPassword = false;
 
-  config = { perfilPublico: true, mostrarHistorial: true, notificaciones: true };
+  config: any = {
+    perfilPublico: true, mostrarHistorial: true, notificaciones: true,
+    notifTipos: { lanzamientos: true, artistas: true, misCanciones: true, sistema: true },
+    notifEmail: false,
+  };
+  readonly tiposNotif = [
+    { clave: 'lanzamientos', titulo: 'Lanzamientos', desc: 'Canciones nuevas de los artistas que sigues' },
+    { clave: 'artistas', titulo: 'Artistas', desc: 'Nuevos seguidores y respuestas a tu solicitud de artista' },
+    { clave: 'misCanciones', titulo: 'Mis canciones', desc: 'Publicación, logros y playlists que agregan tus canciones' },
+    { clave: 'sistema', titulo: 'Sistema y plan', desc: 'Avisos de tu cuenta y de tu plan Free o Premium' },
+  ];
+  solNombreArtistico = '';
+  solGenero = '';
+  solEnlaces = '';
+  solMuestra = '';
   savingConfig = false;
 
   constructor(
