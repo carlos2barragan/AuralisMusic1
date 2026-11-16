@@ -64,7 +64,13 @@ export class ProfileComponent implements OnInit {
     private fb: FormBuilder
   ) {}
 
+  private route = inject(ActivatedRoute, { optional: true });
   ngOnInit(): void {
+    // /profile?seccion=notificaciones abre las preferencias (enlace "Preferencias de notificaciones").
+    if (this.route?.snapshot.queryParamMap.get('seccion') === 'notificaciones') {
+      this.activeSection = 'privacidad';
+      setTimeout(() => document.getElementById('preferencias-notificaciones')?.scrollIntoView({ block: 'start' }), 80);
+    }
     this.loadUserFromLocalStorage();
     this.fetchUserProfile();
     this.initForms();
@@ -83,7 +89,7 @@ export class ProfileComponent implements OnInit {
       passwordConfirm: ['', Validators.required],
     });
     if (this.user?.config) {
-      this.config = { ...this.config, ...this.user.config };
+      this.config = this.mezclarConfig(this.user.config);
     }
   }
 
