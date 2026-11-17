@@ -92,6 +92,9 @@ export class ProfileComponent implements OnInit {
       this.config = this.mezclarConfig(this.user.config);
     }
   }
+  private mezclarConfig(c: any): any {
+    return { ...this.config, ...c, notifTipos: { ...this.config.notifTipos, ...(c?.notifTipos || {}) } };
+  }
 
   setSection(s: typeof this.activeSection): void {
     this.activeSection = s;
@@ -111,7 +114,7 @@ export class ProfileComponent implements OnInit {
         this.user = response;
         localStorage.setItem('user', JSON.stringify(this.user));
         this.profileForm?.patchValue({ nombre: this.user.nombre, email: this.user.email, avatar: this.user.avatar || '' });
-        if (this.user.config) this.config = { ...this.config, ...this.user.config };
+        if (this.user.config) this.config = this.mezclarConfig(this.user.config);
         if (Array.isArray(response.playlists)) this.cargarPlaylists(response.playlists);
 
         const welcomeKey = `auralis_artist_welcome_${this.user._id}`;
@@ -218,7 +221,12 @@ export class ProfileComponent implements OnInit {
   sendRequest(): void {
     if (!this.user?._id) { this.alert.error('Error', 'No se encontró el usuario.'); return; }
     this.enviandoSolicitud = true;
-    this.solicitudService.enviar(this.user._id, this.mensajeSolicitud).subscribe({
+    this.solicitudService.enviar(this.user._id, this.mensajeSolicitud, {
+      nombreArtistico: this.solNombreArtistico.trim(),
+      genero: this.solGenero.trim(),
+      enlaces: this.solEnlaces.split(/[\n,\s]+/).map(x => x.trim()).filter(Boolean),
+      muestraUrl: this.solMuestra.trim(),
+    }).subscribe({
       next: (res) => {
         this.solicitud = res.solicitud;
         this.enviandoSolicitud = false;
