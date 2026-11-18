@@ -77,6 +77,12 @@
                 placeholder="Cuéntanos sobre ti y tu música (opcional)..."
                 rows="2">
               </textarea>
+              <div class="sol-extra">
+                <input class="sol-input" type="text" [(ngModel)]="solNombreArtistico" maxlength="80" placeholder="Nombre artístico" aria-label="Nombre artístico"/>
+                <input class="sol-input" type="text" [(ngModel)]="solGenero" maxlength="60" placeholder="Género principal" aria-label="Género principal"/>
+                <input class="sol-input wide" type="url" [(ngModel)]="solMuestra" placeholder="Enlace a una muestra de audio (https://…)" aria-label="Enlace a una muestra de audio"/>
+                <textarea class="solicitud-textarea wide" [(ngModel)]="solEnlaces" rows="2" placeholder="Tus enlaces (Instagram, YouTube…), uno por línea" aria-label="Tus enlaces"></textarea>
+              </div>
             </div>
             <button (click)="sendRequest()" class="ac-btn" [disabled]="enviandoSolicitud">
               {{ enviandoSolicitud ? 'Enviando...' : 'Enviar solicitud' }}
@@ -110,6 +116,12 @@
                 placeholder="Cuéntanos más sobre ti y tu música..."
                 rows="2">
               </textarea>
+              <div class="sol-extra">
+                <input class="sol-input" type="text" [(ngModel)]="solNombreArtistico" maxlength="80" placeholder="Nombre artístico" aria-label="Nombre artístico"/>
+                <input class="sol-input" type="text" [(ngModel)]="solGenero" maxlength="60" placeholder="Género principal" aria-label="Género principal"/>
+                <input class="sol-input wide" type="url" [(ngModel)]="solMuestra" placeholder="Enlace a una muestra de audio (https://…)" aria-label="Enlace a una muestra de audio"/>
+                <textarea class="solicitud-textarea wide" [(ngModel)]="solEnlaces" rows="2" placeholder="Tus enlaces (Instagram, YouTube…), uno por línea" aria-label="Tus enlaces"></textarea>
+              </div>
             </div>
             <button (click)="sendRequest()" class="ac-btn" [disabled]="enviandoSolicitud">
               {{ enviandoSolicitud ? 'Enviando...' : 'Reenviar solicitud' }}
@@ -354,6 +366,9 @@
               <span class="toggle-slider"></span>
             </label>
           </div>
+        </div>
+        <div class="priv-section" id="preferencias-notificaciones">
+          <h3 class="form-section-title">Notificaciones</h3>
           <div class="priv-item">
             <div class="priv-text">
               <span class="priv-title">Notificaciones por email</span>
