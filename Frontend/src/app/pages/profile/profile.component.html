@@ -375,7 +375,29 @@
               <span class="priv-desc">Apaga este interruptor para silenciarlas todas (los avisos de administración siempre llegan)</span>
             </div>
             <label class="toggle">
-              <input type="checkbox" [(ngModel)]="config.notificaciones" (change)="saveConfig()"/>
+              <input type="checkbox" [(ngModel)]="config.notificaciones" (change)="saveConfig()" aria-label="Recibir notificaciones"/>
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+          @for (t of tiposNotif; track t.clave) {
+            <div class="priv-item" [class.off]="!config.notificaciones">
+              <div class="priv-text">
+                <span class="priv-title">{{ t.titulo }}</span>
+                <span class="priv-desc">{{ t.desc }}</span>
+              </div>
+              <label class="toggle">
+                <input type="checkbox" [(ngModel)]="config.notifTipos[t.clave]" (change)="saveConfig()" [disabled]="!config.notificaciones" [attr.aria-label]="t.titulo"/>
+                <span class="toggle-slider"></span>
+              </label>
+            </div>
+          }
+          <div class="priv-item" [class.off]="!config.notificaciones">
+            <div class="priv-text">
+              <span class="priv-title">Recibirlas también por correo</span>
+              <span class="priv-desc">Te enviamos un email con cada aviso activado arriba</span>
+            </div>
+            <label class="toggle">
+              <input type="checkbox" [(ngModel)]="config.notifEmail" (change)="saveConfig()" [disabled]="!config.notificaciones" aria-label="Recibir notificaciones por correo"/>
               <span class="toggle-slider"></span>
             </label>
           </div>
