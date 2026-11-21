@@ -60,7 +60,8 @@ export class SidebarComponent implements OnInit, OnDestroy {
     this.loadGenres();
     this.loadPlaylists();
     if (this.isAdmin) {
-      this.solicitudes.listar('pendiente').pipe(catchError(() => of([]))).subscribe(l => this.pending = Array.isArray(l) ? l.length : 0);
+      this.subs.add(this.solicitudes.pendientes$.subscribe(n => this.pending = n));
+      this.solicitudes.refrescarPendientes();
     }
   }
 
