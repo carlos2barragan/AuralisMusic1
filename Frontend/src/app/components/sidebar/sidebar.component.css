@@ -19,7 +19,7 @@
 .sb-fold:hover, .sb-close:hover { background: var(--surface-2); color: var(--ink); }
 .sb-close { display: none; }
 
-.sb-scroll { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; padding: 4px 16px 16px; }
+.sb-scroll { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; padding: 4px 12px 16px 16px; scrollbar-width: thin; scrollbar-color: var(--line) transparent; scrollbar-gutter: stable; }
 
 .sb-nav { display: flex; flex-direction: column; gap: 2px; }
 .sb-link {
