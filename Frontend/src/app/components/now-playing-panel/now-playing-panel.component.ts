@@ -1,5 +1,8 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { Subscription } from 'rxjs';
+import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { AlertService } from '../../services/alert.service';
+import { environment } from '../../../environments/environment';
 import { Cancion } from '../../models/cancion.model';
 import { SongService } from '../../services/song.service';
 import { UIStateService } from '../../services/ui-state.service';
@@ -29,7 +32,18 @@ export class NowPlayingPanelComponent implements OnInit, OnDestroy {
 
   private subs = new Subscription();
 
-  constructor(private songs: SongService, public ui: UIStateService, private lyrics: LyricsService, private playback: PlaybackService) {}
+  constructor(private songs: SongService, public ui: UIStateService, private lyrics: LyricsService, private playback: PlaybackService,
+              private http: HttpClient, private alert: AlertService) {}
+  /** Envía un reporte de la canción a los administradores. */
+  async report(song: Cancion): Promise<void> {
+    const motivo = await this.alert.prompt('Reportar esta canción', 'Cuéntanos qué pasa (contenido ofensivo, copia, spam…)', 'Enviar reporte');
+    if (!motivo) return;
+    const headers = new HttpHeaders({ Authorization: `Bearer ${localStorage.getItem('user_token') || ''}` });
+    this.http.post(`${environment.apiUrl}/Api/reportes`, { tipo: 'cancion', objetivoId: song._id, motivo }, { headers }).subscribe({
+      next: () => this.alert.notify('success', 'Gracias, revisaremos la canción'),
+      error: e => this.alert.notify('error', e?.error?.message || 'No se pudo enviar el reporte'),
+    });
+  }
 
   ngOnInit(): void {
     this.subs.add(this.ui.nowPlayingOpen$.subscribe(v => { this.open = v; if (v) this.loadLyrics(); }));
