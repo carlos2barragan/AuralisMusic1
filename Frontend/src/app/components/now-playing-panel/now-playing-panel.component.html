@@ -21,6 +21,9 @@
             <p class="np-artist">{{ artist(song) }}</p>
           }
           @if (song.genero) { <span class="np-chip">{{ song.genero }}</span> }
+          @if (!song.audius && song._id) {
+            <button type="button" class="np-link np-report" (click)="report(song)">Reportar esta canción</button>
+          }
         </div>
 
         <section class="np-section" aria-labelledby="np-lyrics">
