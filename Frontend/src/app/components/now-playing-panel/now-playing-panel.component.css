@@ -40,3 +40,5 @@
 .np-line { font-size: 15px; line-height: 1.5; padding: 2px 0; color: var(--faint); transition: color 0.2s; }
 .np-line.on { color: var(--ink); font-weight: 600; }
 .np-plain { max-height: 220px; overflow-y: auto; white-space: pre-line; font-size: 14px; line-height: 1.6; color: var(--muted); }
+.np-report { margin: 10px 0 0; padding: 0; background: none; border: 0; color: var(--faint); cursor: pointer; }
+.np-report:hover { color: #FF7A59; }
