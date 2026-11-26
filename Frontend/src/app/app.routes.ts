@@ -14,7 +14,14 @@ import { VerificacionExitosaComponent } from './pages/verificacion-exitosa/verif
 import { ArtistInfoComponent } from './pages/artist-info/artist-info.component';
 import { GenreComponent } from './pages/genre/genre.component';
 import { AdminSolicitudesComponent } from './pages/admin-solicitudes/admin-solicitudes.component';
+import { AdminDashboardComponent } from './pages/admin/dashboard/admin-dashboard.component';
+import { AdminUsuariosComponent } from './pages/admin/usuarios/admin-usuarios.component';
+import { AdminCancionesComponent } from './pages/admin/canciones/admin-canciones.component';
+import { AdminReportesComponent } from './pages/admin/reportes/admin-reportes.component';
+import { AdminGenerosComponent } from './pages/admin/generos/admin-generos.component';
 import { AdminGuard } from './guards/admin.guard';
+import { PerfilPublicoComponent } from './pages/perfil-publico/perfil-publico.component';
+import { NotificacionesComponent } from './pages/notificaciones/notificaciones.component';
 export const routes: Routes = [
   { path: 'home', component: HomeComponent, canActivate: [AuthGuard] },
   { path: 'playlist', component: Playlst, canActivate: [AuthGuard] },
@@ -24,6 +31,8 @@ export const routes: Routes = [
   { path: 'playlist/:id', component: PrivatePlaylistComponent, canActivate: [AuthGuard] },
   { path: 'artist/:id', component: ArtistInfoComponent, canActivate: [AuthGuard] },
   { path: 'genre/:name', component: GenreComponent, canActivate: [AuthGuard] },
+  { path: 'notificaciones', component: NotificacionesComponent, canActivate: [AuthGuard] },
+  { path: 'perfil/:id', component: PerfilPublicoComponent, canActivate: [AuthGuard] },
   { path: 'subir', component: SubirCancionComponent, canActivate: [CantanteGuard] },
   { path: 'admin/solicitudes', component: AdminSolicitudesComponent, canActivate: [AdminGuard] },
   { path: 'verificar-email', component: VerificarEmailComponent },
